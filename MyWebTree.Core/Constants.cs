@@ -1,8 +1,6 @@
 namespace MyWebTree;
 
-/// <summary>
-/// Provides constants.
-/// </summary>
+/// <summary>Schema, table, and length names the database and the component share.</summary>
 public static class Constants
 {
     /// <summary>Database schema for providers that support one (SQL Server and PostgreSQL).</summary>
@@ -17,111 +15,63 @@ public static class Constants
     /// <summary>Kept apart from the host's <c>__EFMigrationsHistory</c> so both can share a database.</summary>
     public const string MigrationsHistoryTable = "__MyWebTreeMigrationsHistory";
 
-    /// <summary>
-    /// Provides tables.
-    /// </summary>
+    /// <summary>Unqualified table names. SQL Server and PostgreSQL put them in the webtree schema. MySQL and SQLite prefix them.</summary>
     public static class Tables
     {
-        /// <summary>
-        /// The trees constant.
-        /// </summary>
+        /// <summary>One row per family tree.</summary>
         public const string Trees = "Trees";
-        /// <summary>
-        /// The people constant.
-        /// </summary>
+        /// <summary>One row per person.</summary>
         public const string People = "People";
-        /// <summary>
-        /// The relationships constant.
-        /// </summary>
+        /// <summary>Spouse links. Parent links live in parent sets.</summary>
         public const string Relationships = "Relationships";
-        /// <summary>
-        /// The parent sets constant.
-        /// </summary>
+        /// <summary>One row per set of parents of one child.</summary>
         public const string ParentSets = "ParentSets";
-        /// <summary>
-        /// The parent set members constant.
-        /// </summary>
+        /// <summary>One row per parent in a set.</summary>
         public const string ParentSetMembers = "ParentSetMembers";
     }
 
-    /// <summary>
-    /// Provides max lengths.
-    /// </summary>
+    /// <summary>The longest value a column will store.</summary>
     public static class MaxLengths
     {
-        /// <summary>
-        /// The tree name constant.
-        /// </summary>
+        /// <summary>The longest tree name, in characters.</summary>
         public const int TreeName = 120;
-        /// <summary>
-        /// The description constant.
-        /// </summary>
+        /// <summary>The longest tree description, in characters.</summary>
         public const int Description = 500;
-        /// <summary>
-        /// The person name constant.
-        /// </summary>
+        /// <summary>The longest given names or family name, in characters.</summary>
         public const int PersonName = 200;
-        /// <summary>
-        /// The place constant.
-        /// </summary>
+        /// <summary>The longest place name, in characters.</summary>
         public const int Place = 200;
-        /// <summary>
-        /// The birth place constant.
-        /// </summary>
+        /// <summary>The same limit as <see cref="Place"/>.</summary>
         public const int BirthPlace = Place;
-        /// <summary>
-        /// The avatar URL constant.
-        /// </summary>
+        /// <summary>The longest picture address, in characters.</summary>
         public const int AvatarUrl = 500;
-        /// <summary>
-        /// The notes constant.
-        /// </summary>
+        /// <summary>The longest notes, in characters.</summary>
         public const int Notes = 4000;
     }
 
-    /// <summary>
-    /// Provides themes.
-    /// </summary>
+    /// <summary>Values for the family tree's theme parameter.</summary>
     public static class Themes
     {
-        /// <summary>
-        /// The light constant.
-        /// </summary>
+        /// <summary>A light surface.</summary>
         public const string Light = "light";
-        /// <summary>
-        /// The dark constant.
-        /// </summary>
+        /// <summary>A dark surface.</summary>
         public const string Dark = "dark";
-        /// <summary>
-        /// The auto constant.
-        /// </summary>
+        /// <summary>Follows the operating system's color scheme.</summary>
         public const string Auto = "auto";
-        /// <summary>
-        /// The bootstrap constant.
-        /// </summary>
+        /// <summary>Uses the page's Bootstrap variables.</summary>
         public const string Bootstrap = "bootstrap";
     }
 
-    /// <summary>
-    /// Provides database providers.
-    /// </summary>
+    /// <summary>Names a host can put in configuration to choose a database.</summary>
     public static class DatabaseProviders
     {
-        /// <summary>
-        /// The my SQL constant.
-        /// </summary>
+        /// <summary>MySQL. Tables are prefixed because a schema is a database.</summary>
         public const string MySql = "MySql";
-        /// <summary>
-        /// The npgsql constant.
-        /// </summary>
+        /// <summary>PostgreSQL. Tables live in the webtree schema.</summary>
         public const string Npgsql = "Npgsql";
-        /// <summary>
-        /// The sqlite constant.
-        /// </summary>
+        /// <summary>SQLite. Tables are prefixed because there is no schema.</summary>
         public const string Sqlite = "Sqlite";
-        /// <summary>
-        /// The SQL server constant.
-        /// </summary>
+        /// <summary>SQL Server. Tables live in the webtree schema.</summary>
         public const string SqlServer = "SqlServer";
     }
 }

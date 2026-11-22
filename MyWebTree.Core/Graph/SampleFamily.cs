@@ -5,24 +5,18 @@ namespace MyWebTree.Graph;
 /// <summary>A fictional four-generation family used by the demo and the layout tests.</summary>
 public static class SampleFamily
 {
-    /// <summary>
-    /// The focus identifier constant.
-    /// </summary>
+    /// <summary>David Ward, the person the sample chart is centered on.</summary>
     public const string FocusId = "david";
 
-    /// <summary>
-    /// The name constant.
-    /// </summary>
+    /// <summary>The name stored for the sample tree.</summary>
     public const string Name = "Ward family";
 
-    /// <summary>
-    /// Creates the value.
-    /// </summary>
+    /// <summary>Builds the Ward family. The ids are stable names such as <c>david</c>, not database ids.</summary>
     /// <param name="withParentSets">
     /// Include the two people who show parent sets: one adopted child, and one child with a birth set and an
     /// adoptive set. Pass false for the family as it was when every child had only birth parents.
     /// </param>
-    /// <returns>The person datas.</returns>
+    /// <returns>The people, ready to draw or to save.</returns>
     public static IReadOnlyList<PersonData> Create(bool withParentSets = true)
     {
         var people = new Dictionary<string, PersonData>(StringComparer.Ordinal);

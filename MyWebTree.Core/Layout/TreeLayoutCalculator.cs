@@ -9,25 +9,15 @@ namespace MyWebTree.Layout;
 /// </summary>
 public static class TreeLayoutCalculator
 {
-    /// <summary>
-    /// The card width constant.
-    /// </summary>
+    /// <summary>The width of a person card, in pixels, when the chart runs down the page.</summary>
     public const double CardWidth = 232;
-    /// <summary>
-    /// The card height constant.
-    /// </summary>
+    /// <summary>The height of a person card, in pixels, when the chart runs down the page.</summary>
     public const double CardHeight = 84;
-    /// <summary>
-    /// The spouse gap constant.
-    /// </summary>
+    /// <summary>The space between two spouses, in pixels.</summary>
     public const double SpouseGap = 28;
-    /// <summary>
-    /// The sibling gap constant.
-    /// </summary>
+    /// <summary>The space between two siblings, in pixels.</summary>
     public const double SiblingGap = 40;
-    /// <summary>
-    /// The level gap constant.
-    /// </summary>
+    /// <summary>The space between two generations, in pixels.</summary>
     public const double LevelGap = 78;
 
     private const double Padding = 48;
@@ -36,11 +26,12 @@ public static class TreeLayoutCalculator
     private const double BusSpacing = 14;
 
     /// <summary>
-    /// Calculates the value.
+    /// Places every card and line for one view of the graph. Dashed add-relative cards are added around the
+    /// focus person when the options ask for them. An empty graph returns <see cref="TreeLayoutResult.Empty"/>.
     /// </summary>
-    /// <param name="people">The people.</param>
-    /// <param name="options">The options.</param>
-    /// <returns>The tree layout result.</returns>
+    /// <param name="people">The people to draw.</param>
+    /// <param name="options">Focus, depths, and which parent set to draw. <see langword="null"/> uses the defaults.</param>
+    /// <returns>Card positions, lines, kinship labels, and the size of the drawing.</returns>
     public static TreeLayoutResult Calculate(IReadOnlyList<PersonData> people, TreeLayoutOptions? options = null)
     {
         options ??= new TreeLayoutOptions();

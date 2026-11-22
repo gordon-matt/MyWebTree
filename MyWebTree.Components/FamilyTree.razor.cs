@@ -11,7 +11,8 @@ using MyWebTree.Services;
 namespace MyWebTree.Components;
 
 /// <summary>
-/// Represents the family tree.
+/// A Blazor family chart. It draws and edits the people it is given and reports each edit through
+/// <see cref="Changed"/>. It does not save them. Undo keeps the last 40 edits and reports a snapshot.
 /// </summary>
 public partial class FamilyTree : ComponentBase, IAsyncDisposable
 {
@@ -71,32 +72,35 @@ public partial class FamilyTree : ComponentBase, IAsyncDisposable
     private TreeOrientation orientation = TreeOrientation.Vertical;
     private TreeOrientation orientationFromHost = TreeOrientation.Vertical;
 
-    /// <summary>
-    /// Gets or sets the js.
-    /// </summary>
+    /// <summary>Used to measure the chart and watch the window size.</summary>
     [Inject]
     public IJSRuntime JS { get; set; } = default!;
 
     /// <summary>
-    /// Gets or sets the people.
+    /// The whole graph to draw. A host that only fills <see cref="PersonData.Parents"/> and
+    /// <see cref="PersonData.Children"/> is read as one primary birth set. After a successful save, pass the stored people back here.
     /// </summary>
     [Parameter]
     public IReadOnlyList<PersonData> People { get; set; } = [];
 
     /// <summary>
-    /// Gets or sets the focus person identifier.
+    /// The person the chart is built around. Selecting a real card changes this and raises
+    /// <see cref="Changed"/> with <see cref="FamilyTreeChangeKind.FocusChanged"/>.
+    /// A stub card is only selected, and a card clicked while linking two people is the other end of the link.
     /// </summary>
     [Parameter]
     public string? FocusPersonId { get; set; }
 
     /// <summary>
-    /// Gets or sets the changed.
+    /// Raised after an edit, an undo, a redo, or a change of who is centered.
+    /// Depth, siblings, lineage, orientation, blood relatives, and the active parent set do not raise this.
     /// </summary>
     [Parameter]
     public EventCallback<FamilyTreeChange> Changed { get; set; }
 
     /// <summary>
-    /// Gets or sets a value indicating whether this instance is editable.
+    /// When <see langword="false"/>, people cannot be added, edited, linked, or removed.
+    /// Cards can still be selected, and another parent set can still be shown. Defaults to <see langword="true"/>.
     /// </summary>
     [Parameter]
     public bool Editable { get; set; } = true;
@@ -115,7 +119,8 @@ public partial class FamilyTree : ComponentBase, IAsyncDisposable
     public bool DefaultFamilyNameFirst { get; set; }
 
     /// <summary>
-    /// Gets or sets the theme.
+    /// Written to the root element's theme attribute. <see cref="Constants.Themes"/> names the known values.
+    /// Defaults to <see cref="Constants.Themes.Auto"/>.
     /// </summary>
     [Parameter]
     public string Theme { get; set; } = "auto";
@@ -180,21 +185,15 @@ public partial class FamilyTree : ComponentBase, IAsyncDisposable
     [Parameter]
     public bool BloodRelativesOnly { get; set; }
 
-    /// <summary>
-    /// Gets or sets the height.
-    /// </summary>
+    /// <summary>The CSS height of the chart. Defaults to 720px.</summary>
     [Parameter]
     public string Height { get; set; } = "720px";
 
-    /// <summary>
-    /// Gets or sets the class.
-    /// </summary>
+    /// <summary>Extra CSS classes added to the root element.</summary>
     [Parameter]
     public string? Class { get; set; }
 
-    /// <summary>
-    /// Gets or sets the error.
-    /// </summary>
+    /// <summary>A message shown in the banner. A message from the editor itself is shown instead while one is set.</summary>
     [Parameter]
     public string? Error { get; set; }
 
@@ -206,22 +205,18 @@ public partial class FamilyTree : ComponentBase, IAsyncDisposable
     [Parameter]
     public EventCallback<PersonData> OnOpenPerson { get; set; }
 
-    /// <summary>
-    /// Gets or sets the open person text.
-    /// </summary>
+    /// <summary>The label of the <see cref="OnOpenPerson"/> button. Defaults to Open.</summary>
     [Parameter]
     public string OpenPersonText { get; set; } = "Open";
 
     /// <summary>
     /// When set, the editor shows "Choose picture" and stores whatever address the host returns.
-    /// Return null to leave the current address alone.
+    /// Return <see langword="null"/> to leave the current address alone, or an empty string to clear it.
     /// </summary>
     [Parameter]
     public Func<AvatarRequest, Task<string?>>? ChooseAvatar { get; set; }
 
-    /// <summary>
-    /// Gets or sets the additional attributes.
-    /// </summary>
+    /// <summary>Any other attributes, written onto the root element.</summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 
@@ -389,10 +384,8 @@ public partial class FamilyTree : ComponentBase, IAsyncDisposable
         StateHasChanged();
     }
 
-    /// <summary>
-    /// Handles the viewport resize event.
-    /// </summary>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <summary>Refits the chart after the window changes size, unless the user has already panned or zoomed.</summary>
+    /// <returns>A task that completes when the chart has been measured.</returns>
     [JSInvokable]
     public async Task OnViewportResize()
     {
@@ -411,10 +404,8 @@ public partial class FamilyTree : ComponentBase, IAsyncDisposable
         StateHasChanged();
     }
 
-    /// <summary>
-    /// Releases the resources used by this instance.
-    /// </summary>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <summary>Stops watching the viewport and disposes the script module.</summary>
+    /// <returns>A task that completes when the script module has been disposed.</returns>
     public async ValueTask DisposeAsync()
     {
         if (module is not null)
@@ -1253,10 +1244,11 @@ public partial class FamilyTree : ComponentBase, IAsyncDisposable
     }
 
     /// <summary>
-    /// Performs the center on operation.
+    /// Selects <paramref name="personId"/> and rebuilds the chart around them.
+    /// A person who is already centered is only selected. An unknown id does nothing.
     /// </summary>
-    /// <param name="personId">The person identifier.</param>
-    /// <returns>A task that represents the asynchronous operation.</returns>
+    /// <param name="personId">A person in <see cref="People"/>.</param>
+    /// <returns>A task that completes after <see cref="Changed"/> has been raised, when the center moves.</returns>
     public Task CenterOnAsync(string personId)
     {
         if (string.IsNullOrWhiteSpace(personId) || graph.All(person => person.Id != personId))
@@ -1540,12 +1532,10 @@ public partial class FamilyTree : ComponentBase, IAsyncDisposable
 
     private void PanEnd(PointerEventArgs e) => dragging = false;
 
-    /// <summary>
-    /// Applies the view.
-    /// </summary>
-    /// <param name="x">The x.</param>
-    /// <param name="y">The y.</param>
-    /// <param name="nextScale">The next scale.</param>
+    /// <summary>Sets the pan and zoom reported by the page script, and keeps a later resize from refitting the chart.</summary>
+    /// <param name="x">The horizontal pan, in pixels.</param>
+    /// <param name="y">The vertical pan, in pixels.</param>
+    /// <param name="nextScale">The zoom factor.</param>
     [JSInvokable]
     public void ApplyView(double x, double y, double nextScale)
     {

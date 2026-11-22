@@ -1,8 +1,6 @@
 namespace MyWebTree.Data.Sqlite;
 
-/// <summary>
-/// Represents the my web tree database context.
-/// </summary>
+/// <summary>The SQLite database. Tables are prefixed, because SQLite has no schema.</summary>
 public class MyWebTreeDbContext(DbContextOptions<MyWebTreeDbContext> options) : MyWebTreeDbContextBase(options)
 {
     /// <inheritdoc/>

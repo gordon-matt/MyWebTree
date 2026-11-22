@@ -5,11 +5,9 @@ namespace MyWebTree.Services;
 /// </summary>
 public static class ResultExtensions
 {
-    /// <summary>
-    /// Determines whether this instance is success status.
-    /// </summary>
-    /// <param name="result">The result.</param>
-    /// <returns>true when the condition is met; otherwise, false.</returns>
+    /// <summary>Reports whether the status is <see cref="ResultStatus.Ok"/>, <see cref="ResultStatus.Created"/>, or <see cref="ResultStatus.NoContent"/>.</summary>
+    /// <param name="result">The result to test.</param>
+    /// <returns><see langword="true"/> when the status is a success.</returns>
     public static bool IsSuccessStatus(this IResult result) =>
         result.Status is ResultStatus.Ok or ResultStatus.Created or ResultStatus.NoContent;
 
@@ -18,6 +16,10 @@ public static class ResultExtensions
     /// status, error messages and validation errors across. Throws on a success, since there
     /// would be no value to carry.
     /// </summary>
+    /// <typeparam name="TTo">The success type of the new result. It is never produced, because a success cannot be converted.</typeparam>
+    /// <param name="result">A failed result.</param>
+    /// <returns>The same failure, with no value.</returns>
+    /// <exception cref="InvalidOperationException">The result is a success.</exception>
     public static Result<TTo> To<TTo>(this IResult result)
     {
         if (result.IsSuccessStatus())
@@ -43,10 +45,12 @@ public static class ResultExtensions
     }
 
     /// <summary>
-    /// Gets the display message.
+    /// Builds a sentence a page can show. The first error is used, then the first validation message.
+    /// With neither, not found, forbidden, unauthorized, conflict, invalid, and unavailable each have their own sentence.
+    /// Any other status says to try again.
     /// </summary>
-    /// <param name="result">The result.</param>
-    /// <returns>The display message.</returns>
+    /// <param name="result">The result to describe.</param>
+    /// <returns>The sentence.</returns>
     public static string GetDisplayMessage(this IResult result)
     {
         string? first = result.Errors?.FirstOrDefault();

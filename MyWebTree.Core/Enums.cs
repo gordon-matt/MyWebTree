@@ -1,21 +1,13 @@
 namespace MyWebTree;
 
-/// <summary>
-/// Specifies the gender.
-/// </summary>
+/// <summary>How a person is recorded. It chooses father, mother, son, and daughter labels.</summary>
 public enum Gender
 {
-    /// <summary>
-    /// The unknown value.
-    /// </summary>
+    /// <summary>Not recorded.</summary>
     Unknown = 0,
-    /// <summary>
-    /// The male value.
-    /// </summary>
+    /// <summary>Male.</summary>
     Male = 1,
-    /// <summary>
-    /// The female value.
-    /// </summary>
+    /// <summary>Female.</summary>
     Female = 2,
 }
 
@@ -29,38 +21,24 @@ public enum RelationshipKind
     /// The parent value. Only found in a database that has not been migrated to parent sets yet.
     /// </summary>
     Parent = 0,
-    /// <summary>
-    /// The spouse value.
-    /// </summary>
+    /// <summary>A spouse. Stored once, from the lower person id to the higher one.</summary>
     Spouse = 1,
 }
 
 /// <summary>Who is being added, from the point of view of the person already in the tree.</summary>
 public enum RelativeKind
 {
-    /// <summary>
-    /// The father value.
-    /// </summary>
+    /// <summary>A father. A second father in the same set is refused.</summary>
     Father,
-    /// <summary>
-    /// The mother value.
-    /// </summary>
+    /// <summary>A mother. A second mother in the same set is refused.</summary>
     Mother,
-    /// <summary>
-    /// The spouse value.
-    /// </summary>
+    /// <summary>A spouse.</summary>
     Spouse,
-    /// <summary>
-    /// The son value.
-    /// </summary>
+    /// <summary>A son.</summary>
     Son,
-    /// <summary>
-    /// The daughter value.
-    /// </summary>
+    /// <summary>A daughter.</summary>
     Daughter,
-    /// <summary>
-    /// The child value.
-    /// </summary>
+    /// <summary>A child whose gender is not set by the choice.</summary>
     Child,
 }
 
@@ -93,36 +71,22 @@ public enum ParentageType
 /// <summary>A dashed card the layout inserts so a missing relative can be added in place.</summary>
 public enum PlaceholderKind
 {
-    /// <summary>
-    /// The father value.
-    /// </summary>
+    /// <summary>A dashed card for adding a father.</summary>
     Father,
-    /// <summary>
-    /// The mother value.
-    /// </summary>
+    /// <summary>A dashed card for adding a mother.</summary>
     Mother,
-    /// <summary>
-    /// The spouse value.
-    /// </summary>
+    /// <summary>A dashed card for adding a spouse.</summary>
     Spouse,
-    /// <summary>
-    /// The child value.
-    /// </summary>
+    /// <summary>A dashed card for adding a child.</summary>
     Child,
 }
 
-/// <summary>
-/// Specifies the tree orientation.
-/// </summary>
+/// <summary>Whether the chart runs down the page or across it.</summary>
 public enum TreeOrientation
 {
-    /// <summary>
-    /// The vertical value.
-    /// </summary>
+    /// <summary>Ancestors above and descendants below.</summary>
     Vertical,
-    /// <summary>
-    /// The horizontal value.
-    /// </summary>
+    /// <summary>The same arrangement turned on its side.</summary>
     Horizontal,
 }
 

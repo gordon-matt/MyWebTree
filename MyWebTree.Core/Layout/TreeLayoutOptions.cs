@@ -1,13 +1,9 @@
 namespace MyWebTree.Layout;
 
-/// <summary>
-/// Represents the tree layout options.
-/// </summary>
+/// <summary>What one drawing of the chart should include. Changing these does not change the people.</summary>
 public sealed record TreeLayoutOptions
 {
-    /// <summary>
-    /// Gets or sets the focus identifier.
-    /// </summary>
+    /// <summary>The person the chart is built around. A missing or unknown id uses the first person in the drawing.</summary>
     public string? FocusId { get; init; }
 
     /// <summary>Generations shown above the focus person. Zero hides parents.</summary>
@@ -16,9 +12,7 @@ public sealed record TreeLayoutOptions
     /// <summary>Generations shown below the focus person.</summary>
     public int ProgenyDepth { get; init; } = 4;
 
-    /// <summary>
-    /// Gets or sets a value indicating whether this instance is show siblings.
-    /// </summary>
+    /// <summary>Draw brothers and sisters beside the focus person.</summary>
     public bool ShowSiblings { get; init; }
 
     /// <summary>Both sides of the family, or only the father's line.</summary>
@@ -36,8 +30,6 @@ public sealed record TreeLayoutOptions
     /// <summary>Hides adopted and foster links, and everyone reachable only through them.</summary>
     public bool BloodRelativesOnly { get; init; }
 
-    /// <summary>
-    /// Gets or sets the orientation.
-    /// </summary>
+    /// <summary>Down the page, or the same arrangement turned on its side. Defaults to vertical.</summary>
     public TreeOrientation Orientation { get; init; } = TreeOrientation.Vertical;
 }

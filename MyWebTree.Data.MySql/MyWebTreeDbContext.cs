@@ -1,8 +1,6 @@
 namespace MyWebTree.Data.MySql;
 
-/// <summary>
-/// Represents the my web tree database context.
-/// </summary>
+/// <summary>The MySQL database. Tables are prefixed, because a schema is a database there.</summary>
 public class MyWebTreeDbContext(DbContextOptions<MyWebTreeDbContext> options) : MyWebTreeDbContextBase(options)
 {
     /// <inheritdoc/>

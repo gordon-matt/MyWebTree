@@ -10,9 +10,7 @@ namespace MyWebTree.Data.Entities;
 [DebuggerDisplay("{ChildPersonId} {Type}")]
 public class ParentSet : BaseEntity<int>
 {
-    /// <summary>
-    /// Gets or sets the tree identifier.
-    /// </summary>
+    /// <summary>The tree the child belongs to. It is repeated so a whole tree can be cleared without a join.</summary>
     public int TreeId { get; set; }
 
     /// <summary>
@@ -30,31 +28,20 @@ public class ParentSet : BaseEntity<int>
     /// </summary>
     public bool IsPrimary { get; set; }
 
-    /// <summary>
-    /// Gets or sets the date of the adoption or placement.
-    /// </summary>
+    /// <summary>The adoption or placement date. A birth set has none, because that date is the child's birth.</summary>
     public PartialDate? Date { get; set; }
 
-    /// <summary>
-    /// Gets or sets the child.
-    /// </summary>
+    /// <summary>The child <see cref="ChildPersonId"/> points at. The row is removed before the child is.</summary>
     public virtual Person? Child { get; set; }
 
-    /// <summary>
-    /// Gets or sets the parents in this set.
-    /// </summary>
+    /// <summary>The one or two parents in this set.</summary>
     public virtual ICollection<ParentSetMember> Members { get; set; } = [];
 }
 
-/// <summary>
-/// Represents the parent set map.
-/// </summary>
+/// <summary>The parent-set table. Deleting the child is restricted until the set has been removed.</summary>
 public class ParentSetMap : IEntityTypeConfiguration<ParentSet>
 {
-    /// <summary>
-    /// Configures the value.
-    /// </summary>
-    /// <param name="builder">The builder.</param>
+    /// <inheritdoc />
     public void Configure(EntityTypeBuilder<ParentSet> builder)
     {
         builder.ToTable(Constants.Tables.ParentSets, Constants.Schema);

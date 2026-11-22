@@ -1,50 +1,34 @@
 namespace MyWebTree.Data.Entities;
 
 /// <summary>
-/// Represents the person relationship.
+/// A link between two people in one tree. New rows are spouse links, stored once from the lower person id to the higher one.
+/// A parent value is only found in a database that has not been migrated to parent sets.
 /// </summary>
 public class PersonRelationship : BaseEntity<int>
 {
-    /// <summary>
-    /// Gets or sets the tree identifier.
-    /// </summary>
+    /// <summary>The tree both people belong to.</summary>
     public int TreeId { get; set; }
 
-    /// <summary>
-    /// Gets or sets the from person identifier.
-    /// </summary>
+    /// <summary>The person the link starts from. For a spouse this is the lower id.</summary>
     public int FromPersonId { get; set; }
 
-    /// <summary>
-    /// Gets or sets the to person identifier.
-    /// </summary>
+    /// <summary>The person the link points to. For a spouse this is the higher id.</summary>
     public int ToPersonId { get; set; }
 
-    /// <summary>
-    /// Gets or sets the kind.
-    /// </summary>
+    /// <summary>Spouse for a new row. Parent only remains from a database that has not been migrated.</summary>
     public RelationshipKind Kind { get; set; }
 
-    /// <summary>
-    /// Gets or sets the from person.
-    /// </summary>
+    /// <summary>The person <see cref="FromPersonId"/> points at.</summary>
     public virtual Person? FromPerson { get; set; }
 
-    /// <summary>
-    /// Gets or sets the to person.
-    /// </summary>
+    /// <summary>The person <see cref="ToPersonId"/> points at.</summary>
     public virtual Person? ToPerson { get; set; }
 }
 
-/// <summary>
-/// Represents the person relationship map.
-/// </summary>
+/// <summary>The spouse-link table. Deleting a person is restricted while a link still points at them.</summary>
 public class PersonRelationshipMap : IEntityTypeConfiguration<PersonRelationship>
 {
-    /// <summary>
-    /// Configures the value.
-    /// </summary>
-    /// <param name="builder">The builder.</param>
+    /// <inheritdoc />
     public void Configure(EntityTypeBuilder<PersonRelationship> builder)
     {
         builder.ToTable(Constants.Tables.Relationships, Constants.Schema);

@@ -3,30 +3,20 @@ using MyWebTree.Models;
 
 namespace MyWebTree.Data.Entities;
 
-/// <summary>
-/// Represents the person.
-/// </summary>
+/// <summary>One person in a tree. Relatives are spouse rows and parent sets, not columns on this row.</summary>
 [DebuggerDisplay("{GivenNames} {FamilyName}")]
 public class Person : BaseEntity<int>
 {
-    /// <summary>
-    /// Gets or sets the tree identifier.
-    /// </summary>
+    /// <summary>The tree this person belongs to.</summary>
     public int TreeId { get; set; }
 
-    /// <summary>
-    /// Gets or sets the gender.
-    /// </summary>
+    /// <summary>Unknown, male, or female.</summary>
     public Gender Gender { get; set; }
 
-    /// <summary>
-    /// Gets or sets the given names.
-    /// </summary>
+    /// <summary>Given names, as entered. At most 200 characters.</summary>
     public string GivenNames { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Gets or sets the family name.
-    /// </summary>
+    /// <summary>The family name, as entered. At most 200 characters.</summary>
     public string FamilyName { get; set; } = string.Empty;
 
     /// <summary>
@@ -34,51 +24,32 @@ public class Person : BaseEntity<int>
     /// </summary>
     public bool IsFamilyNameFirst { get; set; }
 
-    /// <summary>
-    /// Gets or sets the birth date.
-    /// </summary>
+    /// <summary>When the person was born, stored as a year, a year and month, or a full day.</summary>
     public PartialDate? BirthDate { get; set; }
 
-    /// <summary>
-    /// Gets or sets the death date.
-    /// </summary>
+    /// <summary>When the person died, stored the same way as <see cref="BirthDate"/>.</summary>
     public PartialDate? DeathDate { get; set; }
 
-    /// <summary>
-    /// Gets or sets the birth place.
-    /// </summary>
+    /// <summary>Where the person was born. At most 200 characters.</summary>
     public string? BirthPlace { get; set; }
 
-    /// <summary>
-    /// Gets or sets the death place.
-    /// </summary>
+    /// <summary>Where the person died. At most 200 characters.</summary>
     public string? DeathPlace { get; set; }
 
-    /// <summary>
-    /// Gets or sets the avatar URL.
-    /// </summary>
+    /// <summary>An image address. At most 500 characters.</summary>
     public string? AvatarUrl { get; set; }
 
-    /// <summary>
-    /// Gets or sets the notes.
-    /// </summary>
+    /// <summary>Free text. At most 4000 characters.</summary>
     public string? Notes { get; set; }
 
-    /// <summary>
-    /// Gets or sets the tree.
-    /// </summary>
+    /// <summary>The tree row. <see cref="TreeId"/> is the foreign key.</summary>
     public virtual FamilyTree? Tree { get; set; }
 }
 
-/// <summary>
-/// Represents the person map.
-/// </summary>
+/// <summary>Column lengths and the required tree for <see cref="Person"/>.</summary>
 public class PersonMap : IEntityTypeConfiguration<Person>
 {
-    /// <summary>
-    /// Configures the value.
-    /// </summary>
-    /// <param name="builder">The builder.</param>
+    /// <inheritdoc />
     public void Configure(EntityTypeBuilder<Person> builder)
     {
         builder.ToTable(Constants.Tables.People, Constants.Schema);

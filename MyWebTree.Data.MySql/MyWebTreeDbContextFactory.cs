@@ -1,28 +1,17 @@
 namespace MyWebTree.Data.MySql;
 
-/// <summary>
-/// Represents the my web tree database context factory.
-/// </summary>
+/// <summary>Opens the MySQL database. Tables are prefixed, and the migration history table is not put in a schema.</summary>
 public class MyWebTreeDbContextFactory(string connectionString) : IMyWebTreeDbContextFactory
 {
     private DbContextOptions<MyWebTreeDbContext> Options => field ??= BuildOptions(connectionString);
 
-    /// <summary>
-    /// Gets the provider name.
-    /// </summary>
+    /// <inheritdoc />
     public string ProviderName => Constants.DatabaseProviders.MySql;
 
-    /// <summary>
-    /// Gets the context.
-    /// </summary>
-    /// <returns>The context.</returns>
+    /// <inheritdoc />
     public DbContext GetContext() => new MyWebTreeDbContext(Options);
 
-    /// <summary>
-    /// Gets the context.
-    /// </summary>
-    /// <param name="connectionString">The connection string.</param>
-    /// <returns>The context.</returns>
+    /// <inheritdoc />
     public DbContext GetContext(string connectionString) => new MyWebTreeDbContext(BuildOptions(connectionString));
 
     internal static DbContextOptions<MyWebTreeDbContext> BuildOptions(string connectionString)

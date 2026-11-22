@@ -2,57 +2,36 @@ using System.Diagnostics;
 
 namespace MyWebTree.Data.Entities;
 
-/// <summary>
-/// Represents the family tree.
-/// </summary>
+/// <summary>One stored family. Its people, spouse links, and parent sets are separate rows.</summary>
 [DebuggerDisplay("{Name}")]
 public class FamilyTree : BaseEntity<int>
 {
-    /// <summary>
-    /// Gets or sets the name.
-    /// </summary>
+    /// <summary>The name shown in the tree list. At most 120 characters.</summary>
     public string Name { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Gets or sets the description.
-    /// </summary>
+    /// <summary>Optional text. At most 500 characters.</summary>
     public string? Description { get; set; }
 
-    /// <summary>
-    /// Gets or sets the focus person identifier.
-    /// </summary>
+    /// <summary>Who the chart is centered on, or <see langword="null"/>. Deleting that person clears this.</summary>
     public int? FocusPersonId { get; set; }
 
-    /// <summary>
-    /// Gets or sets the created at utc.
-    /// </summary>
+    /// <summary>When the tree was created, in UTC.</summary>
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 
-    /// <summary>
-    /// Gets or sets the updated at utc.
-    /// </summary>
+    /// <summary>When the tree was last saved, in UTC.</summary>
     public DateTime UpdatedAtUtc { get; set; } = DateTime.UtcNow;
 
-    /// <summary>
-    /// Gets or sets the focus person.
-    /// </summary>
+    /// <summary>The person <see cref="FocusPersonId"/> points at.</summary>
     public virtual Person? FocusPerson { get; set; }
 
-    /// <summary>
-    /// Gets or sets the people.
-    /// </summary>
+    /// <summary>Every person in this tree.</summary>
     public virtual ICollection<Person> People { get; set; } = [];
 }
 
-/// <summary>
-/// Represents the family tree map.
-/// </summary>
+/// <summary>Column lengths, UTC timestamps, and the optional focus person for <see cref="FamilyTree"/>.</summary>
 public class FamilyTreeMap : IEntityTypeConfiguration<FamilyTree>
 {
-    /// <summary>
-    /// Configures the value.
-    /// </summary>
-    /// <param name="builder">The builder.</param>
+    /// <inheritdoc />
     public void Configure(EntityTypeBuilder<FamilyTree> builder)
     {
         builder.ToTable(Constants.Tables.Trees, Constants.Schema);

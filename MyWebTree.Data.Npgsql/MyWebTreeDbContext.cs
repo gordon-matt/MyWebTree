@@ -1,6 +1,4 @@
 namespace MyWebTree.Data.Npgsql;
 
-/// <summary>
-/// Represents the my web tree database context.
-/// </summary>
+/// <summary>The PostgreSQL database. Tables live in the webtree schema.</summary>
 public class MyWebTreeDbContext(DbContextOptions<MyWebTreeDbContext> options) : MyWebTreeDbContextBase(options);

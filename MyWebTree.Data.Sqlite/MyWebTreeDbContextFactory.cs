@@ -3,28 +3,20 @@ using Microsoft.Data.Sqlite;
 namespace MyWebTree.Data.Sqlite;
 
 /// <summary>
-/// Represents the my web tree database context factory.
+/// Opens the SQLite database. A missing folder in the connection string is created, because SQLite creates a missing file but not a missing directory.
+/// Foreign keys are turned on so deleting a tree can cascade.
 /// </summary>
 public class MyWebTreeDbContextFactory(string connectionString) : IMyWebTreeDbContextFactory
 {
     private DbContextOptions<MyWebTreeDbContext> Options => field ??= BuildOptions(connectionString);
 
-    /// <summary>
-    /// Gets the provider name.
-    /// </summary>
+    /// <inheritdoc />
     public string ProviderName => Constants.DatabaseProviders.Sqlite;
 
-    /// <summary>
-    /// Gets the context.
-    /// </summary>
-    /// <returns>The context.</returns>
+    /// <inheritdoc />
     public DbContext GetContext() => new MyWebTreeDbContext(Options);
 
-    /// <summary>
-    /// Gets the context.
-    /// </summary>
-    /// <param name="connectionString">The connection string.</param>
-    /// <returns>The context.</returns>
+    /// <inheritdoc />
     public DbContext GetContext(string connectionString) => new MyWebTreeDbContext(BuildOptions(connectionString));
 
     internal static DbContextOptions<MyWebTreeDbContext> BuildOptions(string connectionString)

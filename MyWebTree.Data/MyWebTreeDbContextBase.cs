@@ -1,33 +1,24 @@
 namespace MyWebTree.Data;
 
 /// <summary>
-/// Represents the my web tree database context base.
+/// The tables every MyWebTree database shares. SQL Server and PostgreSQL keep them in the webtree schema.
+/// MySQL and SQLite prefix the table names instead.
 /// </summary>
 public abstract class MyWebTreeDbContextBase(DbContextOptions options) : DbContext(options)
 {
-    /// <summary>
-    /// Gets the trees.
-    /// </summary>
+    /// <summary>One row per family tree.</summary>
     public DbSet<FamilyTree> Trees => Set<FamilyTree>();
 
-    /// <summary>
-    /// Gets the people.
-    /// </summary>
+    /// <summary>One row per person.</summary>
     public DbSet<Person> People => Set<Person>();
 
-    /// <summary>
-    /// Gets the relationships.
-    /// </summary>
+    /// <summary>Spouse links. Parent links live in <see cref="ParentSets"/>.</summary>
     public DbSet<PersonRelationship> Relationships => Set<PersonRelationship>();
 
-    /// <summary>
-    /// Gets the parent sets.
-    /// </summary>
+    /// <summary>One row per set of parents of one child.</summary>
     public DbSet<ParentSet> ParentSets => Set<ParentSet>();
 
-    /// <summary>
-    /// Gets the parent set members.
-    /// </summary>
+    /// <summary>One row per parent in a set.</summary>
     public DbSet<ParentSetMember> ParentSetMembers => Set<ParentSetMember>();
 
     /// <summary>

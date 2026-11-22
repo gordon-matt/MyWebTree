@@ -1,23 +1,19 @@
 namespace MyWebTree.Models;
 
-/// <summary>
-/// Represents the family tree summary.
-/// </summary>
-/// <param name="Id">The identifier.</param>
-/// <param name="Name">The name.</param>
-/// <param name="Description">The description.</param>
-/// <param name="PeopleCount">The people count.</param>
-/// <param name="UpdatedAtUtc">The updated at utc.</param>
+/// <summary>One row of the tree list, without the people.</summary>
+/// <param name="Id">The stored identifier.</param>
+/// <param name="Name">The tree name.</param>
+/// <param name="Description">Optional text, or <see langword="null"/>.</param>
+/// <param name="PeopleCount">How many people the tree has.</param>
+/// <param name="UpdatedAtUtc">When the tree was last saved, in UTC.</param>
 public sealed record FamilyTreeSummary(int Id, string Name, string? Description, int PeopleCount, DateTime UpdatedAtUtc);
 
-/// <summary>
-/// Represents the family tree detail.
-/// </summary>
-/// <param name="Id">The identifier.</param>
-/// <param name="Name">The name.</param>
-/// <param name="Description">The description.</param>
-/// <param name="FocusPersonId">The focus person identifier.</param>
-/// <param name="People">The people.</param>
+/// <summary>A stored tree and every person in it.</summary>
+/// <param name="Id">The stored identifier.</param>
+/// <param name="Name">The tree name.</param>
+/// <param name="Description">Optional text, or <see langword="null"/>.</param>
+/// <param name="FocusPersonId">Who the chart is centered on, or <see langword="null"/>.</param>
+/// <param name="People">Every person, with spouse and parent links. Placeholder cards are not stored.</param>
 public sealed record FamilyTreeDetail(
     int Id,
     string Name,
@@ -25,24 +21,16 @@ public sealed record FamilyTreeDetail(
     string? FocusPersonId,
     IReadOnlyList<PersonData> People);
 
-/// <summary>
-/// Represents the person write model.
-/// </summary>
+/// <summary>The details of one person, without their relatives. Adding and editing both use this.</summary>
 public sealed record PersonWriteModel
 {
-    /// <summary>
-    /// Gets or sets the gender.
-    /// </summary>
+    /// <summary>Unknown, male, or female. It chooses father, mother, son, and daughter labels.</summary>
     public Gender Gender { get; init; }
 
-    /// <summary>
-    /// Gets or sets the given names.
-    /// </summary>
+    /// <summary>Given names, as typed. At most 200 characters, and blank only when <see cref="FamilyName"/> is set.</summary>
     public string GivenNames { get; init; } = string.Empty;
 
-    /// <summary>
-    /// Gets or sets the family name.
-    /// </summary>
+    /// <summary>The family name, as typed. At most 200 characters.</summary>
     public string FamilyName { get; init; } = string.Empty;
 
     /// <summary>
@@ -50,58 +38,38 @@ public sealed record PersonWriteModel
     /// </summary>
     public bool IsFamilyNameFirst { get; init; }
 
-    /// <summary>
-    /// Gets or sets the birth date.
-    /// </summary>
+    /// <summary>When the person was born, as much of the date as is known.</summary>
     public PartialDate? BirthDate { get; init; }
 
-    /// <summary>
-    /// Gets or sets the death date.
-    /// </summary>
+    /// <summary>When the person died. A date earlier than the birth is refused.</summary>
     public PartialDate? DeathDate { get; init; }
 
-    /// <summary>
-    /// Gets or sets the birth place.
-    /// </summary>
+    /// <summary>Where the person was born. At most 200 characters.</summary>
     public string? BirthPlace { get; init; }
 
-    /// <summary>
-    /// Gets or sets the death place.
-    /// </summary>
+    /// <summary>Where the person died. At most 200 characters.</summary>
     public string? DeathPlace { get; init; }
 
-    /// <summary>
-    /// Gets or sets the avatar URL.
-    /// </summary>
+    /// <summary>An image address. The component does not read the file. At most 500 characters.</summary>
     public string? AvatarUrl { get; init; }
 
-    /// <summary>
-    /// Gets or sets the notes.
-    /// </summary>
+    /// <summary>Free text. At most 4000 characters.</summary>
     public string? Notes { get; init; }
 }
 
-/// <summary>
-/// Represents the add relative request.
-/// </summary>
+/// <summary>A new person and how they relate to someone already in the tree.</summary>
 public sealed record AddRelativeRequest
 {
-    /// <summary>
-    /// Gets or sets the relates to person identifier.
-    /// </summary>
+    /// <summary>The person already in the tree.</summary>
     public required string RelatesToPersonId { get; init; }
 
-    /// <summary>
-    /// Gets or sets the kind.
-    /// </summary>
+    /// <summary>How the new person relates to <see cref="RelatesToPersonId"/>.</summary>
     public required RelativeKind Kind { get; init; }
 
     /// <summary>The other parent, when the new person is a child and more than one spouse could be.</summary>
     public string? OtherParentId { get; init; }
 
-    /// <summary>
-    /// Gets or sets the person.
-    /// </summary>
+    /// <summary>The new person's details.</summary>
     public required PersonWriteModel Person { get; init; }
 
     /// <summary>
@@ -172,6 +140,14 @@ public enum FamilyTreeChangeKind
 /// <see cref="FamilyTreeChangeKind.Unlinked"/> when the link is a parent link, and for the three <c>ParentSet*</c> kinds.
 /// A set id is only unique among the sets of one child, so read it together with the child.
 /// </summary>
+/// <param name="People">The whole graph after the edit.</param>
+/// <param name="FocusPersonId">Who the chart is centered on.</param>
+/// <param name="Kind">Why the change was raised. Defaults to a full snapshot.</param>
+/// <param name="PersonId">The person the edit is about, when there is one.</param>
+/// <param name="OtherPersonId">The other person of a link.</param>
+/// <param name="Link">How <paramref name="OtherPersonId"/> relates to <paramref name="PersonId"/>.</param>
+/// <param name="ParentSetId">The set, for a parent link and for the parent-set changes. Read it with the child.</param>
+/// <param name="Type">The type of that set.</param>
 public sealed record FamilyTreeChange(
     IReadOnlyList<PersonData> People,
     string? FocusPersonId,
@@ -182,12 +158,20 @@ public sealed record FamilyTreeChange(
     string? ParentSetId = null,
     ParentageType? Type = null);
 /// <summary>Generations of ancestors and descendants the tree is showing. Raised when the user changes either.</summary>
+/// <param name="Ancestry">Generations shown above the focus person.</param>
+/// <param name="Progeny">Generations shown below the focus person.</param>
 public sealed record TreeDepths(int Ancestry, int Progeny);
 
 /// <summary>
 /// The toolbar choices a host can remember: how many generations, whether siblings are shown,
 /// which side of the family, whether the chart runs down or across, and whether adopted and foster links are hidden.
 /// </summary>
+/// <param name="Ancestry">Generations shown above the focus person.</param>
+/// <param name="Progeny">Generations shown below the focus person.</param>
+/// <param name="ShowSiblings"><see langword="true"/> when brothers and sisters are drawn beside the focus person.</param>
+/// <param name="Lineage">Both sides of the family, or only the father's line.</param>
+/// <param name="Orientation">Down the page, or across it.</param>
+/// <param name="BloodRelativesOnly"><see langword="true"/> when adopted and foster links, and people reachable only through them, are hidden.</param>
 public sealed record TreeView(
     int Ancestry,
     int Progeny,
@@ -197,4 +181,6 @@ public sealed record TreeView(
     bool BloodRelativesOnly = false);
 
 /// <summary>Passed to a host that wants to supply a picture instead of a pasted address.</summary>
+/// <param name="PersonId">The person being edited, or <see langword="null"/> when they have not been saved yet.</param>
+/// <param name="CurrentUrl">The address already stored, or <see langword="null"/>.</param>
 public sealed record AvatarRequest(string? PersonId, string? CurrentUrl);

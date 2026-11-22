@@ -1,13 +1,9 @@
 namespace MyWebTree;
 
-/// <summary>
-/// Represents the my web tree options.
-/// </summary>
+/// <summary>Whether the database is migrated and seeded when the application starts.</summary>
 public sealed class MyWebTreeOptions
 {
-    /// <summary>
-    /// The section name constant.
-    /// </summary>
+    /// <summary>The configuration section these options bind from.</summary>
     public const string SectionName = "MyWebTree";
 
     /// <summary>Applies migrations when the host starts.</summary>

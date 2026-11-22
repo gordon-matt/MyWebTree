@@ -3,14 +3,16 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace MyWebTree.Data.MySql;
 
-/// <summary>
-/// Provides extension methods for service collections.
-/// </summary>
+/// <summary>Registers MySQL as the database MyWebTree reads and writes. Table names are prefixed.</summary>
 public static class ServiceCollectionExtensions
 {
     extension(IServiceCollection services)
     {
         /// <summary>Stores MyWebTree families in MySQL.</summary>
+        /// <param name="connectionString">The MySQL connection string.</param>
+        /// <returns>The same collection, so registration can be chained.</returns>
+        /// <exception cref="ArgumentException">The connection string is missing or blank.</exception>
+        /// <remarks>Replaces any factory already registered. Register exactly one database.</remarks>
         public IServiceCollection AddMyWebTreeMySql(string connectionString)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);

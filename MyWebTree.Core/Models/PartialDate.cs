@@ -8,27 +8,20 @@ namespace MyWebTree.Models;
 /// </summary>
 public readonly record struct PartialDate : IComparable<PartialDate>
 {
-    /// <summary>
-    /// Gets the year.
-    /// </summary>
+    /// <summary>The year, from 1 to 9999.</summary>
     public int Year { get; }
 
-    /// <summary>
-    /// Gets the month.
-    /// </summary>
+    /// <summary>The month, from 1 to 12, or <see langword="null"/> when only the year is known.</summary>
     public int? Month { get; }
 
-    /// <summary>
-    /// Gets the day.
-    /// </summary>
+    /// <summary>The day, or <see langword="null"/> when the day is not known. A day is only stored with a month.</summary>
     public int? Day { get; }
 
-    /// <summary>
-    /// Initializes a new instance of the PartialDate class.
-    /// </summary>
-    /// <param name="year">The year.</param>
-    /// <param name="month">The month.</param>
-    /// <param name="day">The day.</param>
+    /// <summary>Creates a year, a year and month, or a full day.</summary>
+    /// <param name="year">The year, from 1 to 9999.</param>
+    /// <param name="month">The month, from 1 to 12, or <see langword="null"/>.</param>
+    /// <param name="day">The day of that month, or <see langword="null"/>.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The year, month, or day is out of range, or a day was given without a month.</exception>
     public PartialDate(int year, int? month = null, int? day = null)
     {
         if (year is < 1 or > 9999)
@@ -56,14 +49,12 @@ public readonly record struct PartialDate : IComparable<PartialDate>
         Day = day;
     }
 
-    /// <summary>
-    /// Attempts to create.
-    /// </summary>
-    /// <param name="year">The year.</param>
-    /// <param name="month">The month.</param>
-    /// <param name="day">The day.</param>
-    /// <param name="date">When this method returns, contains the date.</param>
-    /// <returns>true when the condition is met; otherwise, false.</returns>
+    /// <summary>Creates a date when the parts are in range, including a real day of that month.</summary>
+    /// <param name="year">The year, from 1 to 9999.</param>
+    /// <param name="month">The month, from 1 to 12, or <see langword="null"/>.</param>
+    /// <param name="day">The day of that month, or <see langword="null"/>. A day without a month fails.</param>
+    /// <param name="date">The date when this returns <see langword="true"/>; otherwise the default.</param>
+    /// <returns><see langword="true"/> when the parts make a date.</returns>
     public static bool TryCreate(int year, int? month, int? day, out PartialDate date)
     {
         if (year is < 1 or > 9999 || (day is not null && month is null) || month is < 1 or > 12)
@@ -146,11 +137,9 @@ public readonly record struct PartialDate : IComparable<PartialDate>
         return Day < other.Day;
     }
 
-    /// <summary>
-    /// Compares to.
-    /// </summary>
-    /// <param name="other">The other.</param>
-    /// <returns>The int.</returns>
+    /// <summary>Orders by year, then month, then day. A missing month or day sorts as zero, so this is not the same test as <see cref="IsBefore"/>.</summary>
+    /// <param name="other">The date to compare with.</param>
+    /// <returns>A negative number when this date sorts first, zero when they are equal, and a positive number otherwise.</returns>
     public int CompareTo(PartialDate other)
     {
         int year = Year.CompareTo(other.Year);

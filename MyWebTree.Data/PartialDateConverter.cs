@@ -8,8 +8,6 @@ public sealed class PartialDateConverter() : ValueConverter<PartialDate?, string
     date => date == null ? null : date.Value.ToString(),
     text => PartialDate.FromStored(text))
 {
-    /// <summary>
-    /// Gets the instance.
-    /// </summary>
+    /// <summary>The converter entity configuration should use.</summary>
     public static PartialDateConverter Instance { get; } = new();
 }

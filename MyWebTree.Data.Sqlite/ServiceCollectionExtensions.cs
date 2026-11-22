@@ -4,9 +4,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace MyWebTree.Data.Sqlite;
 
-/// <summary>
-/// Provides extension methods for service collections.
-/// </summary>
+/// <summary>Registers SQLite as the database MyWebTree reads and writes.</summary>
 public static class ServiceCollectionExtensions
 {
     extension(IServiceCollection services)
@@ -18,6 +16,8 @@ public static class ServiceCollectionExtensions
         /// A SQLite connection string. When omitted, data goes to <c>MyWebTree.db</c> under the
         /// user's local application data folder, which survives redeployments of the app's own folder.
         /// </param>
+        /// <returns>The same collection, so registration can be chained.</returns>
+        /// <remarks>Replaces any factory already registered. Register exactly one database.</remarks>
         public IServiceCollection AddMyWebTreeSqlite(string? connectionString = null)
         {
             string resolved = string.IsNullOrWhiteSpace(connectionString)

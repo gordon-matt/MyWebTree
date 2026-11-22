@@ -18,31 +18,20 @@ public class ParentSetMember : BaseEntity<int>
     /// </summary>
     public int ParentSetId { get; set; }
 
-    /// <summary>
-    /// Gets or sets the parent.
-    /// </summary>
+    /// <summary>The person who is a parent in this set.</summary>
     public int ParentPersonId { get; set; }
 
-    /// <summary>
-    /// Gets or sets the set.
-    /// </summary>
+    /// <summary>The set <see cref="ParentSetId"/> points at. Deleting the set deletes this row.</summary>
     public virtual ParentSet? ParentSet { get; set; }
 
-    /// <summary>
-    /// Gets or sets the parent.
-    /// </summary>
+    /// <summary>The person <see cref="ParentPersonId"/> points at. The row is removed before the person is.</summary>
     public virtual Person? ParentPerson { get; set; }
 }
 
-/// <summary>
-/// Represents the parent set member map.
-/// </summary>
+/// <summary>One parent of one set. The set cascades; the person does not.</summary>
 public class ParentSetMemberMap : IEntityTypeConfiguration<ParentSetMember>
 {
-    /// <summary>
-    /// Configures the value.
-    /// </summary>
-    /// <param name="builder">The builder.</param>
+    /// <inheritdoc />
     public void Configure(EntityTypeBuilder<ParentSetMember> builder)
     {
         builder.ToTable(Constants.Tables.ParentSetMembers, Constants.Schema);

@@ -10,12 +10,10 @@ namespace MyWebTree.Graph;
 /// </summary>
 public static class FamilyGraphEditor
 {
-    /// <summary>
-    /// Adds the person.
-    /// </summary>
-    /// <param name="people">The people.</param>
-    /// <param name="model">The model.</param>
-    /// <returns>The outcome for the person datas.</returns>
+    /// <summary>Adds a person with a new id and no relatives. Names, dates, and lengths are checked first.</summary>
+    /// <param name="people">The current graph. It is not changed.</param>
+    /// <param name="model">The person's details.</param>
+    /// <returns>The graph including the new person, or invalid when a name or date is refused.</returns>
     public static Result<IReadOnlyList<PersonData>> AddPerson(IReadOnlyList<PersonData> people, PersonWriteModel model)
     {
         var written = Clean(model);
@@ -31,11 +29,13 @@ public static class FamilyGraphEditor
     }
 
     /// <summary>
-    /// Adds the relative.
+    /// Adds a new person and links them to someone already in the tree. A father or mother joins a parent set.
+    /// A second parent in that set is also recorded as the spouse of the parent already there.
+    /// A child of someone with exactly one spouse is also linked to that spouse, unless <see cref="AddRelativeRequest.OtherParentId"/> names another.
     /// </summary>
-    /// <param name="people">The people.</param>
-    /// <param name="request">The request.</param>
-    /// <returns>The outcome for the person datas.</returns>
+    /// <param name="people">The current graph. It is not changed.</param>
+    /// <param name="request">Who the new person relates to, and their details.</param>
+    /// <returns>The graph, or not found, conflict, or invalid when the link is refused.</returns>
     public static Result<IReadOnlyList<PersonData>> AddRelative(IReadOnlyList<PersonData> people, AddRelativeRequest request)
     {
         var map = Index(people);
@@ -91,13 +91,11 @@ public static class FamilyGraphEditor
         return Validate(List(map));
     }
 
-    /// <summary>
-    /// Updates the value.
-    /// </summary>
-    /// <param name="people">The people.</param>
-    /// <param name="personId">The person identifier.</param>
-    /// <param name="model">The model.</param>
-    /// <returns>The outcome for the person datas.</returns>
+    /// <summary>Replaces one person's details. Relatives are left as they are. A death before the birth, or before a parent, is refused.</summary>
+    /// <param name="people">The current graph. It is not changed.</param>
+    /// <param name="personId">The person to change.</param>
+    /// <param name="model">The new details.</param>
+    /// <returns>The graph, or not found or invalid.</returns>
     public static Result<IReadOnlyList<PersonData>> Update(IReadOnlyList<PersonData> people, string personId, PersonWriteModel model)
     {
         var map = Index(people);
@@ -130,12 +128,10 @@ public static class FamilyGraphEditor
         return Validate(List(map));
     }
 
-    /// <summary>
-    /// Removes the value.
-    /// </summary>
-    /// <param name="people">The people.</param>
-    /// <param name="personId">The person identifier.</param>
-    /// <returns>The outcome for the person datas.</returns>
+    /// <summary>Removes one person and every link to them. Relatives stay.</summary>
+    /// <param name="people">The current graph. It is not changed.</param>
+    /// <param name="personId">The person to remove.</param>
+    /// <returns>The graph, or not found.</returns>
     public static Result<IReadOnlyList<PersonData>> Remove(IReadOnlyList<PersonData> people, string personId)
     {
         var map = Index(people);
@@ -161,7 +157,7 @@ public static class FamilyGraphEditor
     /// For a parent link, which set of the child the new parent joins: the child's primary set when null, or the
     /// one named. The component passes the set it is showing.
     /// </param>
-    /// <returns>The outcome for the person datas.</returns>
+    /// <returns>The graph after the change, or a failure when the change is refused.</returns>
     public static Result<IReadOnlyList<PersonData>> Link(
         IReadOnlyList<PersonData> people,
         string personId,
@@ -198,7 +194,7 @@ public static class FamilyGraphEditor
     /// <param name="personId">The selected person.</param>
     /// <param name="otherId">The other end of the link.</param>
     /// <param name="parentSetId">The child's set to take the parent out of, for a parent or child link.</param>
-    /// <returns>The outcome for the person datas.</returns>
+    /// <returns>The graph after the change, or a failure when the change is refused.</returns>
     public static Result<IReadOnlyList<PersonData>> Unlink(
         IReadOnlyList<PersonData> people,
         string personId,
@@ -248,7 +244,7 @@ public static class FamilyGraphEditor
     /// <param name="type">Birth, adopted, or foster.</param>
     /// <param name="parentIds">One or two parents already in the tree.</param>
     /// <param name="date">The adoption or placement date, if known.</param>
-    /// <returns>The outcome for the person datas.</returns>
+    /// <returns>The graph after the change, or a failure when the change is refused.</returns>
     public static Result<IReadOnlyList<PersonData>> AddParentSet(
         IReadOnlyList<PersonData> people,
         string personId,
@@ -326,7 +322,7 @@ public static class FamilyGraphEditor
     /// <param name="personId">The child.</param>
     /// <param name="setId">The set to change.</param>
     /// <param name="type">The new type.</param>
-    /// <returns>The outcome for the person datas.</returns>
+    /// <returns>The graph after the change, or a failure when the change is refused.</returns>
     public static Result<IReadOnlyList<PersonData>> SetParentSetType(
         IReadOnlyList<PersonData> people,
         string personId,
@@ -350,7 +346,7 @@ public static class FamilyGraphEditor
     /// <param name="people">The people.</param>
     /// <param name="personId">The child.</param>
     /// <param name="setId">The set to promote.</param>
-    /// <returns>The outcome for the person datas.</returns>
+    /// <returns>The graph after the change, or a failure when the change is refused.</returns>
     public static Result<IReadOnlyList<PersonData>> SetPrimaryParentSet(
         IReadOnlyList<PersonData> people,
         string personId,
@@ -376,7 +372,7 @@ public static class FamilyGraphEditor
     /// <param name="personId">The child.</param>
     /// <param name="setId">The set to change.</param>
     /// <param name="date">The date, or null to clear it.</param>
-    /// <returns>The outcome for the person datas.</returns>
+    /// <returns>The graph after the change, or a failure when the change is refused.</returns>
     public static Result<IReadOnlyList<PersonData>> SetParentSetDate(
         IReadOnlyList<PersonData> people,
         string personId,
@@ -392,7 +388,7 @@ public static class FamilyGraphEditor
     /// <param name="people">The people.</param>
     /// <param name="personId">The child.</param>
     /// <param name="setId">The set to remove.</param>
-    /// <returns>The outcome for the person datas.</returns>
+    /// <returns>The graph after the change, or a failure when the change is refused.</returns>
     public static Result<IReadOnlyList<PersonData>> RemoveParentSet(
         IReadOnlyList<PersonData> people,
         string personId,
@@ -418,7 +414,7 @@ public static class FamilyGraphEditor
     /// primary, and <see cref="PersonData.Parents"/> equals the primary set's members.
     /// </summary>
     /// <param name="people">The people.</param>
-    /// <returns>The outcome for the person datas.</returns>
+    /// <returns>The graph after the change, or a failure when the change is refused.</returns>
     public static Result<IReadOnlyList<PersonData>> Validate(IReadOnlyList<PersonData> people)
     {
         var normalized = ParentSetRules.Normalize(people);

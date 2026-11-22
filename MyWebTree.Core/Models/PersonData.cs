@@ -6,24 +6,16 @@ namespace MyWebTree.Models;
 /// </summary>
 public sealed record PersonData
 {
-    /// <summary>
-    /// Gets or sets the identifier.
-    /// </summary>
+    /// <summary>The person's id. A stored person uses the database id. A placeholder uses an id that was never saved.</summary>
     public required string Id { get; init; }
 
-    /// <summary>
-    /// Gets or sets the gender.
-    /// </summary>
+    /// <summary>Unknown, male, or female.</summary>
     public Gender Gender { get; init; }
 
-    /// <summary>
-    /// Gets or sets the given names.
-    /// </summary>
+    /// <summary>Given names, as stored. They are not capitalized for display.</summary>
     public string GivenNames { get; init; } = string.Empty;
 
-    /// <summary>
-    /// Gets or sets the family name.
-    /// </summary>
+    /// <summary>The family name, as stored.</summary>
     public string FamilyName { get; init; } = string.Empty;
 
     /// <summary>
@@ -31,44 +23,28 @@ public sealed record PersonData
     /// </summary>
     public bool IsFamilyNameFirst { get; init; }
 
-    /// <summary>
-    /// Gets or sets the birth date.
-    /// </summary>
+    /// <summary>When the person was born, as much of the date as is known.</summary>
     public PartialDate? BirthDate { get; init; }
 
-    /// <summary>
-    /// Gets or sets the death date.
-    /// </summary>
+    /// <summary>When the person died, as much of the date as is known.</summary>
     public PartialDate? DeathDate { get; init; }
 
-    /// <summary>
-    /// Gets or sets the birth place.
-    /// </summary>
+    /// <summary>Where the person was born.</summary>
     public string? BirthPlace { get; init; }
 
-    /// <summary>
-    /// Gets or sets the death place.
-    /// </summary>
+    /// <summary>Where the person died.</summary>
     public string? DeathPlace { get; init; }
 
-    /// <summary>
-    /// Gets or sets the avatar URL.
-    /// </summary>
+    /// <summary>An image address, or <see langword="null"/> when there is no picture.</summary>
     public string? AvatarUrl { get; init; }
 
-    /// <summary>
-    /// Gets or sets the notes.
-    /// </summary>
+    /// <summary>Free text kept with the person.</summary>
     public string? Notes { get; init; }
 
-    /// <summary>
-    /// Gets or sets a value indicating whether this instance is placeholder.
-    /// </summary>
+    /// <summary><see langword="true"/> for a dashed add-relative card. Those cards are not people and are not saved.</summary>
     public bool IsPlaceholder { get; init; }
 
-    /// <summary>
-    /// Gets or sets the placeholder.
-    /// </summary>
+    /// <summary>Which relative the dashed card offers, or <see langword="null"/> for a real person.</summary>
     public PlaceholderKind? Placeholder { get; init; }
 
     /// <summary>The person a placeholder card would be attached to.</summary>
@@ -86,9 +62,7 @@ public sealed record PersonData
     /// </summary>
     public IReadOnlyList<ParentSetData> ParentSets { get; init; } = [];
 
-    /// <summary>
-    /// Gets or sets the spouses.
-    /// </summary>
+    /// <summary>Spouse ids, in both directions. A person lists every spouse, and each spouse lists them.</summary>
     public IReadOnlyList<string> Spouses { get; init; } = [];
 
     /// <summary>
@@ -132,9 +106,7 @@ public sealed record PersonData
         }
     }
 
-    /// <summary>
-    /// Gets the lifespan.
-    /// </summary>
+    /// <summary>The birth year, or the birth and death years. Empty when neither date is known. Months and days are left out.</summary>
     public string Lifespan
     {
         get

@@ -5,12 +5,10 @@ namespace MyWebTree.Layout;
 /// <summary>Short labels ("Sister", "Grandfather") for the people drawn around the focus person.</summary>
 public static class KinshipLabeler
 {
-    /// <summary>
-    /// Gets the label.
-    /// </summary>
-    /// <param name="people">The people.</param>
-    /// <param name="focusId">The focus identifier.</param>
-    /// <returns>The label.</returns>
+    /// <summary>Labels each person by how they relate to <paramref name="focusId"/>, such as Sister or Grandfather. Placeholders are skipped.</summary>
+    /// <param name="people">The people who were drawn, keyed by id.</param>
+    /// <param name="focusId">The person the labels are from. An unknown id returns no labels.</param>
+    /// <returns>Person id to label. The focus person is not included.</returns>
     public static IReadOnlyDictionary<string, string> Label(IReadOnlyDictionary<string, PersonData> people, string focusId)
     {
         var labels = new Dictionary<string, string>(StringComparer.Ordinal);
