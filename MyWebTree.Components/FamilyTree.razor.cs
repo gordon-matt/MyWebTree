@@ -2,7 +2,9 @@ using System.Globalization;
 using Ardalis.Result;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.Localization;
 using Microsoft.JSInterop;
+using MyWebTree.Components.Localization;
 using MyWebTree.Graph;
 using MyWebTree.Layout;
 using MyWebTree.Models;
@@ -75,6 +77,10 @@ public partial class FamilyTree : ComponentBase, IAsyncDisposable
     /// <summary>Used to measure the chart and watch the window size.</summary>
     [Inject]
     public IJSRuntime JS { get; set; } = default!;
+
+    /// <summary>Chart text for the current UI culture. The host registers this with <c>AddMyWebTreeComponents</c>.</summary>
+    [Inject]
+    private IStringLocalizer T { get; set; } = default!;
 
     /// <summary>
     /// The whole graph to draw. A host that only fills <see cref="PersonData.Parents"/> and
@@ -205,7 +211,7 @@ public partial class FamilyTree : ComponentBase, IAsyncDisposable
     [Parameter]
     public EventCallback<PersonData> OnOpenPerson { get; set; }
 
-    /// <summary>The label of the <see cref="OnOpenPerson"/> button. Defaults to Open.</summary>
+    /// <summary>The label of the <see cref="OnOpenPerson"/> button. Defaults to Open, which is shown in the current culture.</summary>
     [Parameter]
     public string OpenPersonText { get; set; } = "Open";
 
@@ -221,6 +227,10 @@ public partial class FamilyTree : ComponentBase, IAsyncDisposable
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 
     private PersonData? Selected => graph.FirstOrDefault(person => person.Id == selectedId);
+
+    private string OpenLabel => string.Equals(OpenPersonText, "Open", StringComparison.Ordinal)
+        ? T[MyWebTreeStrings.Common.Open]
+        : OpenPersonText;
 
     /// <summary>The name on a card or in the panel. Null when there is no person.</summary>
     private string? ShownName(PersonData? person) => person?.FormatName(CapitalizeFamilyNames);
@@ -261,16 +271,16 @@ public partial class FamilyTree : ComponentBase, IAsyncDisposable
         editor?.Kind is RelativeKind.Child or RelativeKind.Son or RelativeKind.Daughter && OtherParents.Count > 1;
 
     private string EditorTitle => editor?.PersonId is not null
-        ? "Edit"
+        ? T[MyWebTreeStrings.Common.Edit]
         : editor?.Kind switch
         {
-            RelativeKind.Father => "Add father",
-            RelativeKind.Mother => "Add mother",
-            RelativeKind.Spouse => "Add spouse",
-            RelativeKind.Son => "Add son",
-            RelativeKind.Daughter => "Add daughter",
-            RelativeKind.Child => "Add child",
-            _ => "Add person",
+            RelativeKind.Father => T[MyWebTreeStrings.Chart.AddFather],
+            RelativeKind.Mother => T[MyWebTreeStrings.Chart.AddMother],
+            RelativeKind.Spouse => T[MyWebTreeStrings.Chart.AddSpouse],
+            RelativeKind.Son => T[MyWebTreeStrings.Chart.AddSon],
+            RelativeKind.Daughter => T[MyWebTreeStrings.Chart.AddDaughter],
+            RelativeKind.Child => T[MyWebTreeStrings.Chart.AddChild],
+            _ => T[MyWebTreeStrings.Chart.AddPerson],
         };
 
     private string RootStyle => string.Create(
@@ -531,11 +541,11 @@ public partial class FamilyTree : ComponentBase, IAsyncDisposable
             _ => null,
         };
 
-    private static string TypeWord(ParentageType type) => type switch
+    private string TypeWord(ParentageType type) => type switch
     {
-        ParentageType.Adopted => "Adopted",
-        ParentageType.Foster => "Foster",
-        _ => "Birth",
+        ParentageType.Adopted => T[MyWebTreeStrings.Panel.Adopted],
+        ParentageType.Foster => T[MyWebTreeStrings.Panel.Foster],
+        _ => T[MyWebTreeStrings.Panel.Birth],
     };
 
     private static string LinkClass(TreeLink link)
@@ -557,38 +567,42 @@ public partial class FamilyTree : ComponentBase, IAsyncDisposable
     {
         if (card.IsStub && person is not null && pendingLink is null)
         {
-            return ShownName(person) + " (" + TypeWord(card.ParentType).ToLowerInvariant() + " child here" + (card.SeeAlso ? ", also shown elsewhere" : "") + ")";
+            string name = ShownName(person) ?? T[MyWebTreeStrings.Common.Person];
+            string type = TypeWord(card.ParentType);
+            return card.SeeAlso
+                ? T[MyWebTreeStrings.Chart.StubHereAndElsewhere, name, type]
+                : T[MyWebTreeStrings.Chart.StubHere, name, type];
         }
 
         if (pendingLink is not null && !card.IsPlaceholder && RealId(card) != linkAnchorId && person is not null)
         {
-            string name = ShownName(Anchor) ?? "the selected person";
+            string name = ShownName(Anchor) ?? T[MyWebTreeStrings.Common.TheSelectedPerson];
             return pendingLink switch
             {
-                LinkKind.Parent => "Parent of " + name,
-                LinkKind.Spouse => "Spouse of " + name,
-                LinkKind.Child => "Child of " + name,
-                _ => ShownName(person) ?? "Person",
+                LinkKind.Parent => T[MyWebTreeStrings.Chart.ParentOf, name],
+                LinkKind.Spouse => T[MyWebTreeStrings.Chart.SpouseOf, name],
+                LinkKind.Child => T[MyWebTreeStrings.Chart.ChildOf, name],
+                _ => ShownName(person) ?? T[MyWebTreeStrings.Common.Person],
             };
         }
 
-        return card.IsPlaceholder ? PlaceholderLabel(card.Placeholder) : ShownName(person) ?? "Person";
+        return card.IsPlaceholder ? PlaceholderLabel(card.Placeholder) : ShownName(person) ?? T[MyWebTreeStrings.Common.Person];
     }
 
-    private static string PlaceholderLabel(PlaceholderKind? kind) => kind switch
+    private string PlaceholderLabel(PlaceholderKind? kind) => kind switch
     {
-        PlaceholderKind.Father => "Add father",
-        PlaceholderKind.Mother => "Add mother",
-        PlaceholderKind.Spouse => "Add spouse",
-        PlaceholderKind.Child => "Add child",
-        _ => "Add relative",
+        PlaceholderKind.Father => T[MyWebTreeStrings.Chart.AddFather],
+        PlaceholderKind.Mother => T[MyWebTreeStrings.Chart.AddMother],
+        PlaceholderKind.Spouse => T[MyWebTreeStrings.Chart.AddSpouse],
+        PlaceholderKind.Child => T[MyWebTreeStrings.Chart.AddChild],
+        _ => T[MyWebTreeStrings.Chart.AddRelative],
     };
 
-    private static string GenderWord(Gender gender) => gender switch
+    private string GenderWord(Gender gender) => gender switch
     {
-        Gender.Male => "Male",
-        Gender.Female => "Female",
-        _ => "Unknown",
+        Gender.Male => T[MyWebTreeStrings.Panel.Male],
+        Gender.Female => T[MyWebTreeStrings.Panel.Female],
+        _ => T[MyWebTreeStrings.Panel.Unknown],
     };
 
     private static string Place(TreeCard card) =>
@@ -703,10 +717,10 @@ public partial class FamilyTree : ComponentBase, IAsyncDisposable
 
     private string LinkButtonTitle(LinkKind kind) => kind switch
     {
-        LinkKind.Parent => "Link an existing person as a parent.",
-        LinkKind.Spouse => "Link an existing person as a spouse.",
-        LinkKind.Child => "Link an existing person as a child.",
-        _ => "Link",
+        LinkKind.Parent => T[MyWebTreeStrings.Chart.LinkParentTitle],
+        LinkKind.Spouse => T[MyWebTreeStrings.Chart.LinkSpouseTitle],
+        LinkKind.Child => T[MyWebTreeStrings.Chart.LinkChildTitle],
+        _ => T[MyWebTreeStrings.Common.Link],
     };
 
     private PersonData? Anchor => linkAnchorId is null ? null : Person(linkAnchorId);
@@ -717,13 +731,13 @@ public partial class FamilyTree : ComponentBase, IAsyncDisposable
     {
         get
         {
-            string name = ShownName(Anchor) ?? "the selected person";
+            string name = ShownName(Anchor) ?? T[MyWebTreeStrings.Common.TheSelectedPerson];
             return pendingLink switch
             {
-                LinkKind.Parent => "Click a parent of " + name + " in the tree, or search for them.",
-                LinkKind.Spouse => "Click a spouse of " + name + " in the tree, or search for them.",
-                LinkKind.Child => "Click a child of " + name + " in the tree, or search for them.",
-                _ => "Click the other person.",
+                LinkKind.Parent => T[MyWebTreeStrings.Chart.ClickParent, name],
+                LinkKind.Spouse => T[MyWebTreeStrings.Chart.ClickSpouse, name],
+                LinkKind.Child => T[MyWebTreeStrings.Chart.ClickChild, name],
+                _ => T[MyWebTreeStrings.Chart.ClickOther],
             };
         }
     }
@@ -732,14 +746,14 @@ public partial class FamilyTree : ComponentBase, IAsyncDisposable
     {
         get
         {
-            string anchor = ShownName(Anchor) ?? "the selected person";
-            string other = ShownName(LinkTarget) ?? "them";
+            string anchor = ShownName(Anchor) ?? T[MyWebTreeStrings.Common.TheSelectedPerson];
+            string other = ShownName(LinkTarget) ?? T[MyWebTreeStrings.Common.Them];
             string question = pendingLink switch
             {
-                LinkKind.Parent => "Make " + other + " a parent of " + anchor + "?",
-                LinkKind.Spouse => "Link " + other + " as a spouse of " + anchor + "?",
-                LinkKind.Child => "Make " + other + " a child of " + anchor + "?",
-                _ => "Link these two?",
+                LinkKind.Parent => T[MyWebTreeStrings.Chart.MakeParent, other, anchor],
+                LinkKind.Spouse => T[MyWebTreeStrings.Chart.LinkSpouse, other, anchor],
+                LinkKind.Child => T[MyWebTreeStrings.Chart.MakeChild, other, anchor],
+                _ => T[MyWebTreeStrings.Chart.LinkTheseTwo],
             };
 
             string? extra = InducedSpouseNote();
@@ -765,13 +779,13 @@ public partial class FamilyTree : ComponentBase, IAsyncDisposable
             return null;
         }
 
-        string existingName = ShownName(Person(existingId)) ?? "the other parent";
-        return "This also records " + ShownName(parent) + " and " + existingName + " as spouses.";
+        string existingName = ShownName(Person(existingId)) ?? T[MyWebTreeStrings.Common.TheOtherParent];
+        return T[MyWebTreeStrings.Chart.AlsoSpouses, ShownName(parent) ?? T[MyWebTreeStrings.Common.Person], existingName];
     }
 
     private string LinkBar =>
         confirmLink && LinkTarget is { } target
-            ? "Confirm the link to " + ShownName(target) + " in the side panel."
+            ? T[MyWebTreeStrings.Chart.ConfirmLink, ShownName(target) ?? T[MyWebTreeStrings.Common.Person]]
             : LinkPrompt;
 
     private void BeginLink(LinkKind kind)
@@ -866,7 +880,7 @@ public partial class FamilyTree : ComponentBase, IAsyncDisposable
     {
         foreach (string id in person.Spouses)
         {
-            yield return new RelativeRow("Spouse", id, null);
+            yield return new RelativeRow(T[MyWebTreeStrings.Panel.Spouse], id, null);
         }
 
         foreach (string id in person.Children)
@@ -874,13 +888,13 @@ public partial class FamilyTree : ComponentBase, IAsyncDisposable
             var holding = Person(id)?.ParentSets.Where(set => set.ParentIds.Contains(person.Id)).ToList() ?? [];
             if (holding.Count == 0)
             {
-                yield return new RelativeRow("Child", id, null);
+                yield return new RelativeRow(T[MyWebTreeStrings.Panel.Child], id, null);
                 continue;
             }
 
             foreach (var set in holding)
             {
-                string label = Person(id)!.ParentSets.Count > 1 ? "Child (" + TypeWord(set.Type).ToLowerInvariant() + ")" : "Child";
+                string label = Person(id)!.ParentSets.Count > 1 ? T[MyWebTreeStrings.Panel.ChildOfType, TypeWord(set.Type)] : T[MyWebTreeStrings.Panel.Child];
                 yield return new RelativeRow(label, id, set.Id);
             }
         }
@@ -940,7 +954,7 @@ public partial class FamilyTree : ComponentBase, IAsyncDisposable
             return;
         }
 
-        if (!editor.TryToModel(out var model, out string? dateError))
+        if (!editor.TryToModel(T, out var model, out string? dateError))
         {
             formError = dateError;
             return;
@@ -1121,7 +1135,7 @@ public partial class FamilyTree : ComponentBase, IAsyncDisposable
         var date = PartialDate.FromStored(text);
         if (!string.IsNullOrWhiteSpace(text) && date is null)
         {
-            formError = "Use a date like 1987, 1987-06 or 1987-06-14.";
+            formError = T[MyWebTreeStrings.Dates.UseADateLike];
             return;
         }
 
@@ -1651,10 +1665,10 @@ public partial class FamilyTree : ComponentBase, IAsyncDisposable
 
         public string? Notes { get; set; }
 
-        public bool TryToModel(out PersonWriteModel model, out string? error)
+        public bool TryToModel(IStringLocalizer localizer, out PersonWriteModel model, out string? error)
         {
-            if (!TryDate(BirthYear, BirthMonth, BirthDay, "Birth", out var birth, out error)
-                || !TryDate(DeathYear, DeathMonth, DeathDay, "Death", out var death, out error))
+            if (!TryDate(localizer, BirthYear, BirthMonth, BirthDay, birth: true, out var birth, out error)
+                || !TryDate(localizer, DeathYear, DeathMonth, DeathDay, birth: false, out var death, out error))
             {
                 model = new PersonWriteModel();
                 return false;
@@ -1695,7 +1709,7 @@ public partial class FamilyTree : ComponentBase, IAsyncDisposable
             Notes = person.Notes,
         };
 
-        private static bool TryDate(int? year, int? month, int? day, string label, out PartialDate? date, out string? error)
+        private static bool TryDate(IStringLocalizer localizer, int? year, int? month, int? day, bool birth, out PartialDate? date, out string? error)
         {
             date = null;
             error = null;
@@ -1706,13 +1720,13 @@ public partial class FamilyTree : ComponentBase, IAsyncDisposable
 
             if (year is null)
             {
-                error = label + " needs a year.";
+                error = localizer[birth ? MyWebTreeStrings.Dates.BirthNeedsYear : MyWebTreeStrings.Dates.DeathNeedsYear];
                 return false;
             }
 
             if (!PartialDate.TryCreate(year.Value, month, day, out var parsed))
             {
-                error = label + " is not a real date.";
+                error = localizer[birth ? MyWebTreeStrings.Dates.BirthNotReal : MyWebTreeStrings.Dates.DeathNotReal];
                 return false;
             }
 

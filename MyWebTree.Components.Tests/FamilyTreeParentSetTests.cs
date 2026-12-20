@@ -1,5 +1,7 @@
 using Bunit;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 using MyWebTree.Components;
 using MyWebTree.Graph;
 using MyWebTree.Models;
@@ -22,24 +24,65 @@ public sealed class FamilyTreeParentSetTests : BunitContext
     public FamilyTreeParentSetTests()
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
+        // bUnit registers a placeholder localizer first, and AddLocalize(isLibrary: true) leaves an existing one in place.
+        foreach (ServiceDescriptor descriptor in Services.Where(service => service.ServiceType == typeof(IStringLocalizer)).ToList())
+        {
+            Services.Remove(descriptor);
+        }
+
+        Services.AddMyWebTreeComponents();
     }
 
     private IRenderedComponent<FamilyTree> Draw(
         IReadOnlyList<PersonData> people,
         string focus,
         bool editable = true,
-        IReadOnlyDictionary<string, string>? active = null) =>
-        Render<FamilyTree>(parameters => parameters
-            .Add(tree => tree.People, people)
-            .Add(tree => tree.FocusPersonId, focus)
-            .Add(tree => tree.Editable, editable)
-            .Add(tree => tree.ActiveParentSets, active)
-            .Add(tree => tree.Changed, EventCallback.Factory.Create<FamilyTreeChange>(this, change => changes.Add(change)))
-            .Add(tree => tree.ActiveParentSetsChanged, EventCallback.Factory.Create<IReadOnlyDictionary<string, string>>(this, sets => activeChanges.Add(sets))));
+        IReadOnlyDictionary<string, string>? active = null)
+    {
+        var tree = Render<FamilyTree>(parameters => parameters
+            .Add(component => component.People, people)
+            .Add(component => component.FocusPersonId, focus)
+            .Add(component => component.Editable, editable)
+            .Add(component => component.ActiveParentSets, active)
+            .Add(component => component.Changed, EventCallback.Factory.Create<FamilyTreeChange>(this, change => changes.Add(change)))
+            .Add(component => component.ActiveParentSetsChanged, EventCallback.Factory.Create<IReadOnlyDictionary<string, string>>(this, sets => activeChanges.Add(sets))));
+        WaitUntilSettled(tree);
+        return tree;
+    }
+
+    /// <summary>
+    /// Loose JS reports a zero-size viewport, so the chart retries its fit and re-renders until the handlers settle.
+    /// </summary>
+    private static void WaitUntilSettled(IRenderedComponent<FamilyTree> tree)
+    {
+        int lastCount = tree.RenderCount;
+        int stable = 0;
+        DateTime deadline = DateTime.UtcNow.AddSeconds(2);
+        while (DateTime.UtcNow < deadline)
+        {
+            Thread.Sleep(80);
+            if (tree.RenderCount == lastCount)
+            {
+                // Two quiet samples outlast the chart's 50 ms fit retry.
+                if (++stable == 2)
+                {
+                    return;
+                }
+            }
+            else
+            {
+                stable = 0;
+                lastCount = tree.RenderCount;
+            }
+        }
+    }
 
     /// <summary>What a host does with a change: keep the new people and render again.</summary>
-    private static void HostAccepts(IRenderedComponent<FamilyTree> tree, FamilyTreeChange change) =>
+    private static void HostAccepts(IRenderedComponent<FamilyTree> tree, FamilyTreeChange change)
+    {
         tree.Render(parameters => parameters.Add(component => component.People, change.People));
+        WaitUntilSettled(tree);
+    }
 
     private static AngleSharp.Dom.IElement ButtonText(IRenderedComponent<FamilyTree> tree, string text, int index = 0) =>
         tree.FindAll("button").Where(button => button.TextContent.Trim() == text).ElementAt(index);

@@ -1,3 +1,5 @@
+using MyWebTree.Localization;
+
 namespace MyWebTree.Services;
 
 /// <summary>
@@ -64,13 +66,13 @@ public static class ResultExtensions
             ? validation.ErrorMessage
             : result.Status switch
             {
-                ResultStatus.NotFound => "That no longer exists. It may have been deleted.",
-                ResultStatus.Forbidden => "You don't have permission to do that.",
-                ResultStatus.Unauthorized => "Please sign in to continue.",
-                ResultStatus.Conflict => "That conflicts with something that already exists.",
-                ResultStatus.Invalid => "Some of the values supplied were not valid.",
-                ResultStatus.Unavailable => "The family tree is temporarily unavailable.",
-                _ => "Something went wrong. Please try again.",
+                ResultStatus.NotFound => MyWebTreeText.Text(MyWebTreeCoreStrings.Display.NoLongerExists),
+                ResultStatus.Forbidden => MyWebTreeText.Text(MyWebTreeCoreStrings.Display.NoPermission),
+                ResultStatus.Unauthorized => MyWebTreeText.Text(MyWebTreeCoreStrings.Display.SignIn),
+                ResultStatus.Conflict => MyWebTreeText.Text(MyWebTreeCoreStrings.Display.Conflict),
+                ResultStatus.Invalid => MyWebTreeText.Text(MyWebTreeCoreStrings.Display.InvalidValues),
+                ResultStatus.Unavailable => MyWebTreeText.Text(MyWebTreeCoreStrings.Display.Unavailable),
+                _ => MyWebTreeText.Text(MyWebTreeCoreStrings.Display.TryAgain),
             };
     }
 }

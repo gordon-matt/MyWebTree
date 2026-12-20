@@ -1,3 +1,4 @@
+using MyWebTree.Localization;
 using MyWebTree.Models;
 
 namespace MyWebTree.Layout;
@@ -38,63 +39,63 @@ public static class KinshipLabeler
     {
         if (focus.Spouses.Contains(person.Id))
         {
-            return Word(person.Gender, "Husband", "Wife", "Spouse");
+            return Word(person.Gender, MyWebTreeCoreStrings.Kinship.Husband, MyWebTreeCoreStrings.Kinship.Wife, MyWebTreeCoreStrings.Kinship.Spouse);
         }
 
         if (focus.Parents.Contains(person.Id))
         {
-            return Word(person.Gender, "Father", "Mother", "Parent");
+            return Word(person.Gender, MyWebTreeCoreStrings.Kinship.Father, MyWebTreeCoreStrings.Kinship.Mother, MyWebTreeCoreStrings.Kinship.Parent);
         }
 
         if (focus.Children.Contains(person.Id))
         {
-            return Word(person.Gender, "Son", "Daughter", "Child");
+            return Word(person.Gender, MyWebTreeCoreStrings.Kinship.Son, MyWebTreeCoreStrings.Kinship.Daughter, MyWebTreeCoreStrings.Kinship.Child);
         }
 
         if (Siblings(people, focus.Id).Contains(person.Id))
         {
-            return Word(person.Gender, "Brother", "Sister", "Sibling");
+            return Word(person.Gender, MyWebTreeCoreStrings.Kinship.Brother, MyWebTreeCoreStrings.Kinship.Sister, MyWebTreeCoreStrings.Kinship.Sibling);
         }
 
         if (focus.Parents.Any(parentId => people.TryGetValue(parentId, out var parent) && parent.Parents.Contains(person.Id)))
         {
-            return Word(person.Gender, "Grandfather", "Grandmother", "Grandparent");
+            return Word(person.Gender, MyWebTreeCoreStrings.Kinship.Grandfather, MyWebTreeCoreStrings.Kinship.Grandmother, MyWebTreeCoreStrings.Kinship.Grandparent);
         }
 
         if (focus.Children.Any(childId => people.TryGetValue(childId, out var child) && child.Children.Contains(person.Id)))
         {
-            return Word(person.Gender, "Grandson", "Granddaughter", "Grandchild");
+            return Word(person.Gender, MyWebTreeCoreStrings.Kinship.Grandson, MyWebTreeCoreStrings.Kinship.Granddaughter, MyWebTreeCoreStrings.Kinship.Grandchild);
         }
 
         var aunts = focus.Parents.SelectMany(parentId => Siblings(people, parentId)).ToHashSet(StringComparer.Ordinal);
         if (aunts.Contains(person.Id))
         {
-            return Word(person.Gender, "Uncle", "Aunt", "Aunt or uncle");
+            return Word(person.Gender, MyWebTreeCoreStrings.Kinship.Uncle, MyWebTreeCoreStrings.Kinship.Aunt, MyWebTreeCoreStrings.Kinship.AuntOrUncle);
         }
 
         if (Siblings(people, focus.Id).Any(siblingId => people.TryGetValue(siblingId, out var sibling) && sibling.Children.Contains(person.Id)))
         {
-            return Word(person.Gender, "Nephew", "Niece", "Nibling");
+            return Word(person.Gender, MyWebTreeCoreStrings.Kinship.Nephew, MyWebTreeCoreStrings.Kinship.Niece, MyWebTreeCoreStrings.Kinship.Nibling);
         }
 
         if (aunts.Any(auntId => people.TryGetValue(auntId, out var aunt) && aunt.Children.Contains(person.Id)))
         {
-            return "Cousin";
+            return MyWebTreeText.Text(MyWebTreeCoreStrings.Kinship.Cousin);
         }
 
         if (focus.Children.Any(childId => people.TryGetValue(childId, out var child) && child.Spouses.Contains(person.Id)))
         {
-            return Word(person.Gender, "Son-in-law", "Daughter-in-law", "Child-in-law");
+            return Word(person.Gender, MyWebTreeCoreStrings.Kinship.SonInLaw, MyWebTreeCoreStrings.Kinship.DaughterInLaw, MyWebTreeCoreStrings.Kinship.ChildInLaw);
         }
 
         if (focus.Spouses.Any(spouseId => people.TryGetValue(spouseId, out var spouse) && spouse.Parents.Contains(person.Id)))
         {
-            return Word(person.Gender, "Father-in-law", "Mother-in-law", "Parent-in-law");
+            return Word(person.Gender, MyWebTreeCoreStrings.Kinship.FatherInLaw, MyWebTreeCoreStrings.Kinship.MotherInLaw, MyWebTreeCoreStrings.Kinship.ParentInLaw);
         }
 
         if (Siblings(people, focus.Id).Any(siblingId => people.TryGetValue(siblingId, out var sibling) && sibling.Spouses.Contains(person.Id)))
         {
-            return Word(person.Gender, "Brother-in-law", "Sister-in-law", "Sibling-in-law");
+            return Word(person.Gender, MyWebTreeCoreStrings.Kinship.BrotherInLaw, MyWebTreeCoreStrings.Kinship.SisterInLaw, MyWebTreeCoreStrings.Kinship.SiblingInLaw);
         }
 
         return string.Empty;
@@ -127,10 +128,11 @@ public static class KinshipLabeler
         return siblings;
     }
 
-    private static string Word(Gender gender, string male, string female, string neutral) => gender switch
-    {
-        Gender.Male => male,
-        Gender.Female => female,
-        _ => neutral,
-    };
+    private static string Word(Gender gender, string male, string female, string neutral) =>
+        MyWebTreeText.Text(gender switch
+        {
+            Gender.Male => male,
+            Gender.Female => female,
+            _ => neutral,
+        });
 }

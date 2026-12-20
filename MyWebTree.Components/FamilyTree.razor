@@ -1,9 +1,10 @@
+@using MyWebTree.Components.Localization
 <div class="mwt-root @Class @(pendingLink is not null ? "mwt-linking" : null)" data-theme="@Theme" style="@RootStyle" @attributes="AdditionalAttributes">
     <div class="mwt-shell">
         <aside class="mwt-panel">
             <div class="mwt-panel-head">
                 <Icon Name="people" />
-                <strong>Family</strong>
+                <strong>@T[MyWebTreeStrings.Panel.Family]</strong>
                 <span class="mwt-count">@People.Count</span>
             </div>
 
@@ -14,7 +15,7 @@
 
             <label class="mwt-search">
                 <Icon Name="search" />
-                <input type="search" placeholder="Search the family" aria-label="Search the family" @bind="query" @bind:event="oninput" />
+                <input type="search" placeholder="@T[MyWebTreeStrings.Panel.SearchTheFamily]" aria-label="@T[MyWebTreeStrings.Panel.SearchTheFamily]" @bind="query" @bind:event="oninput" />
             </label>
 
             @if (Matches.Count > 0)
@@ -36,12 +37,12 @@
                     <p class="mwt-kicker">@EditorTitle</p>
                     <div class="mwt-form">
                         <div class="mwt-form-row">
-                            <label>Given names <input @bind="editor.GivenNames" maxlength="@Constants.MaxLengths.PersonName" /></label>
-                            <label>Family name <input @bind="editor.FamilyName" maxlength="@Constants.MaxLengths.PersonName" /></label>
+                            <label>@T[MyWebTreeStrings.Panel.GivenNames] <input @bind="editor.GivenNames" maxlength="@Constants.MaxLengths.PersonName" /></label>
+                            <label>@T[MyWebTreeStrings.Panel.FamilyName] <input @bind="editor.FamilyName" maxlength="@Constants.MaxLengths.PersonName" /></label>
                         </div>
                         <label class="mwt-checkline">
                             <input type="checkbox" @bind="editor.IsFamilyNameFirst" />
-                            <span>Family name comes first</span>
+                            <span>@T[MyWebTreeStrings.Panel.FamilyNameComesFirst]</span>
                         </label>
                         @if (GenderLocked)
                         {
@@ -50,11 +51,11 @@
                         else
                         {
                             <label>
-                                Gender
+                                @T[MyWebTreeStrings.Panel.Gender]
                                 <select @bind="editor.Gender">
-                                    <option value="@Gender.Unknown">Unknown</option>
-                                    <option value="@Gender.Male">Male</option>
-                                    <option value="@Gender.Female">Female</option>
+                                    <option value="@Gender.Unknown">@T[MyWebTreeStrings.Panel.Unknown]</option>
+                                    <option value="@Gender.Male">@T[MyWebTreeStrings.Panel.Male]</option>
+                                    <option value="@Gender.Female">@T[MyWebTreeStrings.Panel.Female]</option>
                                 </select>
                             </label>
                         }
@@ -65,9 +66,9 @@
                         @if (AskOtherParent)
                         {
                             <label>
-                                Other parent
+                                @T[MyWebTreeStrings.Panel.OtherParent]
                                 <select @bind="editor.OtherParentId">
-                                    <option value="">Just this parent</option>
+                                    <option value="">@T[MyWebTreeStrings.Panel.JustThisParent]</option>
                                     @foreach (var spouse in OtherParents)
                                     {
                                         <option value="@spouse.Id">@ShownName(spouse)</option>
@@ -76,40 +77,40 @@
                             </label>
                         }
                         <div class="mwt-date-row">
-                            <label>Born year <input type="number" min="1" max="9999" placeholder="Year" value="@Part(editor.BirthYear)" @onchange="SetBirthYear" /></label>
-                            <label>Month <input type="number" min="1" max="12" placeholder="Month" value="@Part(editor.BirthMonth)" @onchange="SetBirthMonth" /></label>
-                            <label>Day <input type="number" min="1" max="31" placeholder="Day" value="@Part(editor.BirthDay)" @onchange="SetBirthDay" /></label>
+                            <label>@T[MyWebTreeStrings.Panel.BornYear] <input type="number" min="1" max="9999" placeholder="@T[MyWebTreeStrings.Common.Year]" value="@Part(editor.BirthYear)" @onchange="SetBirthYear" /></label>
+                            <label>@T[MyWebTreeStrings.Common.Month] <input type="number" min="1" max="12" placeholder="@T[MyWebTreeStrings.Common.Month]" value="@Part(editor.BirthMonth)" @onchange="SetBirthMonth" /></label>
+                            <label>@T[MyWebTreeStrings.Common.Day] <input type="number" min="1" max="31" placeholder="@T[MyWebTreeStrings.Common.Day]" value="@Part(editor.BirthDay)" @onchange="SetBirthDay" /></label>
                         </div>
                         <div class="mwt-date-row">
-                            <label>Died year <input type="number" min="1" max="9999" placeholder="Year" value="@Part(editor.DeathYear)" @onchange="SetDeathYear" /></label>
-                            <label>Month <input type="number" min="1" max="12" placeholder="Month" value="@Part(editor.DeathMonth)" @onchange="SetDeathMonth" /></label>
-                            <label>Day <input type="number" min="1" max="31" placeholder="Day" value="@Part(editor.DeathDay)" @onchange="SetDeathDay" /></label>
+                            <label>@T[MyWebTreeStrings.Panel.DiedYear] <input type="number" min="1" max="9999" placeholder="@T[MyWebTreeStrings.Common.Year]" value="@Part(editor.DeathYear)" @onchange="SetDeathYear" /></label>
+                            <label>@T[MyWebTreeStrings.Common.Month] <input type="number" min="1" max="12" placeholder="@T[MyWebTreeStrings.Common.Month]" value="@Part(editor.DeathMonth)" @onchange="SetDeathMonth" /></label>
+                            <label>@T[MyWebTreeStrings.Common.Day] <input type="number" min="1" max="31" placeholder="@T[MyWebTreeStrings.Common.Day]" value="@Part(editor.DeathDay)" @onchange="SetDeathDay" /></label>
                         </div>
-                        <label>Birth place <input @bind="editor.BirthPlace" maxlength="@Constants.MaxLengths.Place" /></label>
-                        <label>Death place <input @bind="editor.DeathPlace" maxlength="@Constants.MaxLengths.Place" /></label>
-                        <label>Picture address <input @bind="editor.AvatarUrl" maxlength="@Constants.MaxLengths.AvatarUrl" placeholder="https://" /></label>
+                        <label>@T[MyWebTreeStrings.Panel.BirthPlace] <input @bind="editor.BirthPlace" maxlength="@Constants.MaxLengths.Place" /></label>
+                        <label>@T[MyWebTreeStrings.Panel.DeathPlace] <input @bind="editor.DeathPlace" maxlength="@Constants.MaxLengths.Place" /></label>
+                        <label>@T[MyWebTreeStrings.Panel.PictureAddress] <input @bind="editor.AvatarUrl" maxlength="@Constants.MaxLengths.AvatarUrl" placeholder="https://" /></label>
                         @if (ChooseAvatar is not null)
                         {
-                            <button type="button" class="mwt-button" @onclick="ChooseAvatarAsync">Choose picture</button>
+                            <button type="button" class="mwt-button" @onclick="ChooseAvatarAsync">@T[MyWebTreeStrings.Panel.ChoosePicture]</button>
                         }
-                        <label>Notes <textarea @bind="editor.Notes" maxlength="@Constants.MaxLengths.Notes"></textarea></label>
+                        <label>@T[MyWebTreeStrings.Panel.Notes] <textarea @bind="editor.Notes" maxlength="@Constants.MaxLengths.Notes"></textarea></label>
                         <div class="mwt-form-actions">
-                            <button type="button" class="mwt-button mwt-primary" disabled="@saving" @onclick="SaveEditorAsync">Save</button>
-                            <button type="button" class="mwt-button" @onclick="CloseEditor">Cancel</button>
+                            <button type="button" class="mwt-button mwt-primary" disabled="@saving" @onclick="SaveEditorAsync">@T[MyWebTreeStrings.Common.Save]</button>
+                            <button type="button" class="mwt-button" @onclick="CloseEditor">@T[MyWebTreeStrings.Common.Cancel]</button>
                         </div>
                     </div>
                 }
                 else if (Selected is { } person)
                 {
-                    <p class="mwt-kicker">@(Kinship(person.Id) is { Length: > 0 } kin ? kin : "Selected")</p>
+                    <p class="mwt-kicker">@(Kinship(person.Id) is { Length: > 0 } kin ? kin : T[MyWebTreeStrings.Panel.Selected])</p>
                     <h2>@ShownName(person)</h2>
                     @if (person.BirthDate is not null || !string.IsNullOrEmpty(person.BirthPlace))
                     {
-                        <p class="mwt-meta">Born @person.BirthDate@(string.IsNullOrEmpty(person.BirthPlace) ? "" : " · " + person.BirthPlace)</p>
+                        <p class="mwt-meta">@T[MyWebTreeStrings.Panel.Born] @person.BirthDate@(string.IsNullOrEmpty(person.BirthPlace) ? "" : " · " + person.BirthPlace)</p>
                     }
                     @if (person.DeathDate is not null || !string.IsNullOrEmpty(person.DeathPlace))
                     {
-                        <p class="mwt-meta">Died @person.DeathDate@(string.IsNullOrEmpty(person.DeathPlace) ? "" : " · " + person.DeathPlace)</p>
+                        <p class="mwt-meta">@T[MyWebTreeStrings.Panel.Died] @person.DeathDate@(string.IsNullOrEmpty(person.DeathPlace) ? "" : " · " + person.DeathPlace)</p>
                     }
                     @if (!string.IsNullOrWhiteSpace(person.Notes))
                     {
@@ -119,33 +120,33 @@
                     <div class="mwt-actions">
                         @if (OnOpenPerson.HasDelegate)
                         {
-                            <button type="button" class="mwt-button" @onclick="() => OpenSelectedAsync(person)">@OpenPersonText</button>
+                            <button type="button" class="mwt-button" @onclick="() => OpenSelectedAsync(person)">@OpenLabel</button>
                         }
                         @if (Editable)
                         {
-                            <button type="button" class="mwt-icon-button" title="Edit" aria-label="Edit" @onclick="EditSelected"><Icon Name="edit" /></button>
-                            <button type="button" class="mwt-icon-button" title="Center" aria-label="Center" @onclick="() => FocusAsync(person.Id)"><Icon Name="center" /></button>
-                            <button type="button" class="mwt-icon-button mwt-danger" title="Delete" aria-label="Delete" @onclick="AskDelete"><Icon Name="trash" /></button>
+                            <button type="button" class="mwt-icon-button" title="@T[MyWebTreeStrings.Common.Edit]" aria-label="@T[MyWebTreeStrings.Common.Edit]" @onclick="EditSelected"><Icon Name="edit" /></button>
+                            <button type="button" class="mwt-icon-button" title="@T[MyWebTreeStrings.Panel.Center]" aria-label="@T[MyWebTreeStrings.Panel.Center]" @onclick="() => FocusAsync(person.Id)"><Icon Name="center" /></button>
+                            <button type="button" class="mwt-icon-button mwt-danger" title="@T[MyWebTreeStrings.Common.Delete]" aria-label="@T[MyWebTreeStrings.Common.Delete]" @onclick="AskDelete"><Icon Name="trash" /></button>
                         }
                         else
                         {
-                            <button type="button" class="mwt-icon-button" title="Center" aria-label="Center" @onclick="() => FocusAsync(person.Id)"><Icon Name="center" /></button>
+                            <button type="button" class="mwt-icon-button" title="@T[MyWebTreeStrings.Panel.Center]" aria-label="@T[MyWebTreeStrings.Panel.Center]" @onclick="() => FocusAsync(person.Id)"><Icon Name="center" /></button>
                         }
                     </div>
                     @if (Editable && confirmDelete)
                     {
                         <div class="mwt-confirm">
-                            <p>Remove @ShownName(person) from the tree? Their relatives stay.</p>
+                            <p>@T[MyWebTreeStrings.Panel.RemovePerson, ShownName(person) ?? T[MyWebTreeStrings.Common.Person]]</p>
                             <div class="mwt-form-actions">
-                                <button type="button" class="mwt-button mwt-danger" disabled="@saving" @onclick="DeleteAsync">Delete</button>
-                                <button type="button" class="mwt-button" @onclick="() => confirmDelete = false">Keep</button>
+                                <button type="button" class="mwt-button mwt-danger" disabled="@saving" @onclick="DeleteAsync">@T[MyWebTreeStrings.Common.Delete]</button>
+                                <button type="button" class="mwt-button" @onclick="() => confirmDelete = false">@T[MyWebTreeStrings.Common.Keep]</button>
                             </div>
                         </div>
                     }
                     @if (person.ParentSets.Count > 0)
                     {
                         <div class="mwt-sets">
-                            <p class="mwt-kicker">@(person.ParentSets.Count > 1 ? "Families" : "Parents")</p>
+                            <p class="mwt-kicker">@(person.ParentSets.Count > 1 ? T[MyWebTreeStrings.Panel.Families] : T[MyWebTreeStrings.Panel.Parents])</p>
                             @foreach (var set in person.ParentSets)
                             {
                                 bool isActive = set.Id == ParentSetRules.ActiveOf(person, activeSets)?.Id;
@@ -153,13 +154,13 @@
                                     <div class="mwt-set-head">
                                         @if (Editable)
                                         {
-                                            <select class="mwt-set-type" aria-label="Type of family" disabled="@saving" value="@set.Type" @onchange="e => ChangeSetTypeAsync(person.Id, set.Id, e)">
+                                            <select class="mwt-set-type" aria-label="@T[MyWebTreeStrings.Panel.TypeOfFamily]" disabled="@saving" value="@set.Type" @onchange="e => ChangeSetTypeAsync(person.Id, set.Id, e)">
                                                 @if (set.Type == ParentageType.Birth || !person.ParentSets.Any(other => other.Type == ParentageType.Birth))
                                                 {
-                                                    <option value="@ParentageType.Birth">Birth</option>
+                                                    <option value="@ParentageType.Birth">@T[MyWebTreeStrings.Panel.Birth]</option>
                                                 }
-                                                <option value="@ParentageType.Adopted">Adopted</option>
-                                                <option value="@ParentageType.Foster">Foster</option>
+                                                <option value="@ParentageType.Adopted">@T[MyWebTreeStrings.Panel.Adopted]</option>
+                                                <option value="@ParentageType.Foster">@T[MyWebTreeStrings.Panel.Foster]</option>
                                             </select>
                                         }
                                         else
@@ -168,11 +169,11 @@
                                         }
                                         @if (set.IsPrimary)
                                         {
-                                            <span class="mwt-tag" title="Drawn by default">Primary</span>
+                                            <span class="mwt-tag" title="@T[MyWebTreeStrings.Panel.DrawnByDefault]">@T[MyWebTreeStrings.Panel.Primary]</span>
                                         }
                                         @if (isActive && person.ParentSets.Count > 1)
                                         {
-                                            <span class="mwt-tag mwt-tag-active" title="Drawn in the tree now">Showing</span>
+                                            <span class="mwt-tag mwt-tag-active" title="@T[MyWebTreeStrings.Panel.DrawnInTheTreeNow]">@T[MyWebTreeStrings.Panel.Showing]</span>
                                         }
                                     </div>
                                     @foreach (string parentId in set.ParentIds)
@@ -181,16 +182,16 @@
                                             <span>@ShownName(Person(parentId))</span>
                                             @if (Editable)
                                             {
-                                                <button type="button" class="mwt-button" disabled="@saving" @onclick="() => AskUnlink(parentId, set.Id)">Unlink</button>
+                                                <button type="button" class="mwt-button" disabled="@saving" @onclick="() => AskUnlink(parentId, set.Id)">@T[MyWebTreeStrings.Common.Unlink]</button>
                                             }
                                         </div>
                                         @if (unlinkTarget == new UnlinkTarget(parentId, set.Id))
                                         {
                                             <div class="mwt-confirm">
-                                                <p>Unlink @ShownName(person) and @ShownName(Person(parentId))? Both stay in the tree.</p>
+                                                <p>@T[MyWebTreeStrings.Panel.UnlinkPeople, ShownName(person) ?? T[MyWebTreeStrings.Common.Person], ShownName(Person(parentId)) ?? T[MyWebTreeStrings.Common.Person]]</p>
                                                 <div class="mwt-form-actions">
-                                                    <button type="button" class="mwt-button mwt-danger" disabled="@saving" @onclick="() => UnlinkAsync(person.Id, parentId, set.Id)">Unlink</button>
-                                                    <button type="button" class="mwt-button" @onclick="() => unlinkTarget = null">Keep</button>
+                                                    <button type="button" class="mwt-button mwt-danger" disabled="@saving" @onclick="() => UnlinkAsync(person.Id, parentId, set.Id)">@T[MyWebTreeStrings.Common.Unlink]</button>
+                                                    <button type="button" class="mwt-button" @onclick="() => unlinkTarget = null">@T[MyWebTreeStrings.Common.Keep]</button>
                                                 </div>
                                             </div>
                                         }
@@ -198,7 +199,7 @@
                                     @if (Editable && set.Type != ParentageType.Birth)
                                     {
                                         <label class="mwt-set-date">
-                                            Date
+                                            @T[MyWebTreeStrings.Common.Date]
                                             <input placeholder="yyyy-mm-dd" maxlength="10" disabled="@saving" value="@set.Date" @onchange="e => ChangeSetDateAsync(person.Id, set.Id, e)" />
                                         </label>
                                     }
@@ -209,24 +210,24 @@
                                     <div class="mwt-set-actions">
                                         @if (!isActive)
                                         {
-                                            <button type="button" class="mwt-button" @onclick="() => SwitchSetAsync(person.Id, set.Id)">Show in tree</button>
+                                            <button type="button" class="mwt-button" @onclick="() => SwitchSetAsync(person.Id, set.Id)">@T[MyWebTreeStrings.Panel.ShowInTree]</button>
                                         }
                                         @if (Editable && !set.IsPrimary)
                                         {
-                                            <button type="button" class="mwt-button" disabled="@saving" @onclick="() => MakePrimaryAsync(person.Id, set.Id)">Make primary</button>
+                                            <button type="button" class="mwt-button" disabled="@saving" @onclick="() => MakePrimaryAsync(person.Id, set.Id)">@T[MyWebTreeStrings.Panel.MakePrimary]</button>
                                         }
                                         @if (Editable)
                                         {
-                                            <button type="button" class="mwt-button mwt-danger" disabled="@saving" @onclick="() => AskRemoveSet(set.Id)">Remove</button>
+                                            <button type="button" class="mwt-button mwt-danger" disabled="@saving" @onclick="() => AskRemoveSet(set.Id)">@T[MyWebTreeStrings.Common.Remove]</button>
                                         }
                                     </div>
                                     @if (Editable && removeSetId == set.Id)
                                     {
                                         <div class="mwt-confirm">
-                                            <p>Remove this @TypeWord(set.Type).ToLowerInvariant() family from @ShownName(person)? The parents stay in the tree.</p>
+                                            <p>@T[MyWebTreeStrings.Panel.RemoveFamily, TypeWord(set.Type), ShownName(person) ?? T[MyWebTreeStrings.Common.Person]]</p>
                                             <div class="mwt-form-actions">
-                                                <button type="button" class="mwt-button mwt-danger" disabled="@saving" @onclick="() => RemoveSetAsync(person.Id, set.Id)">Remove</button>
-                                                <button type="button" class="mwt-button" @onclick="() => removeSetId = null">Keep</button>
+                                                <button type="button" class="mwt-button mwt-danger" disabled="@saving" @onclick="() => RemoveSetAsync(person.Id, set.Id)">@T[MyWebTreeStrings.Common.Remove]</button>
+                                                <button type="button" class="mwt-button" @onclick="() => removeSetId = null">@T[MyWebTreeStrings.Common.Keep]</button>
                                             </div>
                                         </div>
                                     }
@@ -241,36 +242,36 @@
                             {
                                 <div class="mwt-rel">
                                     <span>@row.Label · @ShownName(Person(row.OtherId))</span>
-                                    <button type="button" class="mwt-button" disabled="@saving" @onclick="() => AskUnlink(row.OtherId, row.SetId)">Unlink</button>
+                                    <button type="button" class="mwt-button" disabled="@saving" @onclick="() => AskUnlink(row.OtherId, row.SetId)">@T[MyWebTreeStrings.Common.Unlink]</button>
                                 </div>
                                 @if (unlinkTarget == new UnlinkTarget(row.OtherId, row.SetId))
                                 {
                                     <div class="mwt-confirm">
-                                        <p>Unlink @ShownName(person) and @ShownName(Person(row.OtherId))? Both stay in the tree.</p>
+                                        <p>@T[MyWebTreeStrings.Panel.UnlinkPeople, ShownName(person) ?? T[MyWebTreeStrings.Common.Person], ShownName(Person(row.OtherId)) ?? T[MyWebTreeStrings.Common.Person]]</p>
                                         <div class="mwt-form-actions">
-                                            <button type="button" class="mwt-button mwt-danger" disabled="@saving" @onclick="() => UnlinkAsync(person.Id, row.OtherId, row.SetId)">Unlink</button>
-                                            <button type="button" class="mwt-button" @onclick="() => unlinkTarget = null">Keep</button>
+                                            <button type="button" class="mwt-button mwt-danger" disabled="@saving" @onclick="() => UnlinkAsync(person.Id, row.OtherId, row.SetId)">@T[MyWebTreeStrings.Common.Unlink]</button>
+                                            <button type="button" class="mwt-button" @onclick="() => unlinkTarget = null">@T[MyWebTreeStrings.Common.Keep]</button>
                                         </div>
                                     </div>
                                 }
                             }
                         </div>
                         <div class="mwt-add">
-                            <p class="mwt-kicker">Add</p>
+                            <p class="mwt-kicker">@T[MyWebTreeStrings.Panel.Add]</p>
                             <div class="mwt-add-row">
-                                <button type="button" class="mwt-button" disabled="@(!CanAdd(RelativeKind.Father))" @onclick="() => OpenAdd(PlaceholderKind.Father, person.Id)">Father</button>
-                                <button type="button" class="mwt-button" disabled="@(!CanAdd(RelativeKind.Mother))" @onclick="() => OpenAdd(PlaceholderKind.Mother, person.Id)">Mother</button>
-                                <button type="button" class="mwt-button" disabled="@(!CanAdd(RelativeKind.Spouse))" @onclick="() => OpenAdd(PlaceholderKind.Spouse, person.Id)">Spouse</button>
-                                <button type="button" class="mwt-button" disabled="@(!CanAdd(RelativeKind.Son))" @onclick="() => OpenAdd(PlaceholderKind.Child, person.Id, Gender.Male)">Son</button>
-                                <button type="button" class="mwt-button" disabled="@(!CanAdd(RelativeKind.Daughter))" @onclick="() => OpenAdd(PlaceholderKind.Child, person.Id, Gender.Female)">Daughter</button>
+                                <button type="button" class="mwt-button" disabled="@(!CanAdd(RelativeKind.Father))" @onclick="() => OpenAdd(PlaceholderKind.Father, person.Id)">@T[MyWebTreeStrings.Panel.Father]</button>
+                                <button type="button" class="mwt-button" disabled="@(!CanAdd(RelativeKind.Mother))" @onclick="() => OpenAdd(PlaceholderKind.Mother, person.Id)">@T[MyWebTreeStrings.Panel.Mother]</button>
+                                <button type="button" class="mwt-button" disabled="@(!CanAdd(RelativeKind.Spouse))" @onclick="() => OpenAdd(PlaceholderKind.Spouse, person.Id)">@T[MyWebTreeStrings.Panel.Spouse]</button>
+                                <button type="button" class="mwt-button" disabled="@(!CanAdd(RelativeKind.Son))" @onclick="() => OpenAdd(PlaceholderKind.Child, person.Id, Gender.Male)">@T[MyWebTreeStrings.Panel.Son]</button>
+                                <button type="button" class="mwt-button" disabled="@(!CanAdd(RelativeKind.Daughter))" @onclick="() => OpenAdd(PlaceholderKind.Child, person.Id, Gender.Female)">@T[MyWebTreeStrings.Panel.Daughter]</button>
                             </div>
                         </div>
                         <div class="mwt-add">
-                            <p class="mwt-kicker">Link</p>
+                            <p class="mwt-kicker">@T[MyWebTreeStrings.Common.Link]</p>
                             <div class="mwt-add-row">
-                                <button type="button" class="mwt-button @(pendingLink == LinkKind.Parent ? "mwt-pressed" : null)" title="@LinkButtonTitle(LinkKind.Parent)" aria-pressed="@(pendingLink == LinkKind.Parent)" disabled="@(!CanLink(LinkKind.Parent) && pendingLink != LinkKind.Parent)" @onclick="() => BeginLink(LinkKind.Parent)">Parent</button>
-                                <button type="button" class="mwt-button @(pendingLink == LinkKind.Spouse ? "mwt-pressed" : null)" title="@LinkButtonTitle(LinkKind.Spouse)" aria-pressed="@(pendingLink == LinkKind.Spouse)" disabled="@(!CanLink(LinkKind.Spouse) && pendingLink != LinkKind.Spouse)" @onclick="() => BeginLink(LinkKind.Spouse)">Spouse</button>
-                                <button type="button" class="mwt-button @(pendingLink == LinkKind.Child ? "mwt-pressed" : null)" title="@LinkButtonTitle(LinkKind.Child)" aria-pressed="@(pendingLink == LinkKind.Child)" disabled="@(!CanLink(LinkKind.Child) && pendingLink != LinkKind.Child)" @onclick="() => BeginLink(LinkKind.Child)">Child</button>
+                                <button type="button" class="mwt-button @(pendingLink == LinkKind.Parent ? "mwt-pressed" : null)" title="@LinkButtonTitle(LinkKind.Parent)" aria-pressed="@(pendingLink == LinkKind.Parent)" disabled="@(!CanLink(LinkKind.Parent) && pendingLink != LinkKind.Parent)" @onclick="() => BeginLink(LinkKind.Parent)">@T[MyWebTreeStrings.Panel.Parent]</button>
+                                <button type="button" class="mwt-button @(pendingLink == LinkKind.Spouse ? "mwt-pressed" : null)" title="@LinkButtonTitle(LinkKind.Spouse)" aria-pressed="@(pendingLink == LinkKind.Spouse)" disabled="@(!CanLink(LinkKind.Spouse) && pendingLink != LinkKind.Spouse)" @onclick="() => BeginLink(LinkKind.Spouse)">@T[MyWebTreeStrings.Panel.Spouse]</button>
+                                <button type="button" class="mwt-button @(pendingLink == LinkKind.Child ? "mwt-pressed" : null)" title="@LinkButtonTitle(LinkKind.Child)" aria-pressed="@(pendingLink == LinkKind.Child)" disabled="@(!CanLink(LinkKind.Child) && pendingLink != LinkKind.Child)" @onclick="() => BeginLink(LinkKind.Child)">@T[MyWebTreeStrings.Panel.Child]</button>
                             </div>
                             @if (pendingLink is not null)
                             {
@@ -286,16 +287,16 @@
                                             </div>
                                         }
                                         <div class="mwt-form-actions">
-                                            <button type="button" class="mwt-button mwt-primary" disabled="@saving" @onclick="ConfirmLinkAsync">Link</button>
-                                            <button type="button" class="mwt-button" @onclick="CancelLinkTarget">Choose another</button>
-                                            <button type="button" class="mwt-button" @onclick="CancelLink">Cancel</button>
+                                            <button type="button" class="mwt-button mwt-primary" disabled="@saving" @onclick="ConfirmLinkAsync">@T[MyWebTreeStrings.Common.Link]</button>
+                                            <button type="button" class="mwt-button" @onclick="CancelLinkTarget">@T[MyWebTreeStrings.Panel.ChooseAnother]</button>
+                                            <button type="button" class="mwt-button" @onclick="CancelLink">@T[MyWebTreeStrings.Common.Cancel]</button>
                                         </div>
                                     </div>
                                 }
                                 else
                                 {
                                     <div class="mwt-form-actions">
-                                        <button type="button" class="mwt-button" @onclick="CancelLink">Cancel</button>
+                                        <button type="button" class="mwt-button" @onclick="CancelLink">@T[MyWebTreeStrings.Common.Cancel]</button>
                                     </div>
                                 }
                             }
@@ -304,45 +305,45 @@
                 }
                 else
                 {
-                    <p class="mwt-kicker">Tree</p>
-                    <h2>No one selected</h2>
-                    <p class="mwt-meta">Click a card to read about them and put them at the center of the tree.</p>
+                    <p class="mwt-kicker">@T[MyWebTreeStrings.Panel.Tree]</p>
+                    <h2>@T[MyWebTreeStrings.Panel.NoOneSelected]</h2>
+                    <p class="mwt-meta">@T[MyWebTreeStrings.Panel.ClickACard]</p>
                 }
             </div>
         </aside>
 
         <div class="mwt-stage">
             <div class="mwt-toolbar" @onpointerdown:stopPropagation="true">
-                <button type="button" class="mwt-icon-button" title="Undo" disabled="@(undo.Count == 0 || saving)" @onclick="UndoAsync"><Icon Name="undo" /></button>
-                <button type="button" class="mwt-icon-button" title="Redo" disabled="@(redo.Count == 0 || saving)" @onclick="RedoAsync"><Icon Name="redo" /></button>
+                <button type="button" class="mwt-icon-button" title="@T[MyWebTreeStrings.Chart.Undo]" disabled="@(undo.Count == 0 || saving)" @onclick="UndoAsync"><Icon Name="undo" /></button>
+                <button type="button" class="mwt-icon-button" title="@T[MyWebTreeStrings.Chart.Redo]" disabled="@(redo.Count == 0 || saving)" @onclick="RedoAsync"><Icon Name="redo" /></button>
                 <span class="mwt-divider"></span>
-                <span class="mwt-stepper" title="Generations of ancestors">
-                    <button type="button" class="mwt-icon-button" aria-label="Fewer ancestors" disabled="@(ancestry <= 0)" @onclick="() => SetDepthAsync(false, -1)"><Icon Name="minus" /></button>
+                <span class="mwt-stepper" title="@T[MyWebTreeStrings.Chart.GenerationsOfAncestors]">
+                    <button type="button" class="mwt-icon-button" aria-label="@T[MyWebTreeStrings.Chart.FewerAncestors]" disabled="@(ancestry <= 0)" @onclick="() => SetDepthAsync(false, -1)"><Icon Name="minus" /></button>
                     <strong>@ancestry</strong>
-                    <button type="button" class="mwt-icon-button" aria-label="More ancestors" disabled="@(ancestry >= MaxDepth)" @onclick="() => SetDepthAsync(false, 1)"><Icon Name="plus" /></button>
+                    <button type="button" class="mwt-icon-button" aria-label="@T[MyWebTreeStrings.Chart.MoreAncestors]" disabled="@(ancestry >= MaxDepth)" @onclick="() => SetDepthAsync(false, 1)"><Icon Name="plus" /></button>
                 </span>
-                <span class="mwt-stepper" title="Generations of descendants">
-                    <button type="button" class="mwt-icon-button" aria-label="Fewer descendants" disabled="@(progeny <= 0)" @onclick="() => SetDepthAsync(true, -1)"><Icon Name="minus" /></button>
+                <span class="mwt-stepper" title="@T[MyWebTreeStrings.Chart.GenerationsOfDescendants]">
+                    <button type="button" class="mwt-icon-button" aria-label="@T[MyWebTreeStrings.Chart.FewerDescendants]" disabled="@(progeny <= 0)" @onclick="() => SetDepthAsync(true, -1)"><Icon Name="minus" /></button>
                     <strong>@progeny</strong>
-                    <button type="button" class="mwt-icon-button" aria-label="More descendants" disabled="@(progeny >= MaxDepth)" @onclick="() => SetDepthAsync(true, 1)"><Icon Name="plus" /></button>
+                    <button type="button" class="mwt-icon-button" aria-label="@T[MyWebTreeStrings.Chart.MoreDescendants]" disabled="@(progeny >= MaxDepth)" @onclick="() => SetDepthAsync(true, 1)"><Icon Name="plus" /></button>
                 </span>
                 <span class="mwt-divider"></span>
-                <button type="button" class="mwt-icon-button @(siblings ? "mwt-pressed" : null)" title="@(siblings ? "Hide siblings" : "Show siblings")" aria-pressed="@siblings" @onclick="ToggleSiblings"><Icon Name="people" /></button>
-                <span class="mwt-segment" title="Which ancestors to show">
-                    <button type="button" class="mwt-button @(lineage == LineageScope.Bilateral ? "mwt-pressed" : null)" aria-pressed="@(lineage == LineageScope.Bilateral)" @onclick="() => SetLineage(LineageScope.Bilateral)">Both sides</button>
-                    <button type="button" class="mwt-button @(lineage == LineageScope.Patrilineal ? "mwt-pressed" : null)" aria-pressed="@(lineage == LineageScope.Patrilineal)" @onclick="() => SetLineage(LineageScope.Patrilineal)">Father's line</button>
+                <button type="button" class="mwt-icon-button @(siblings ? "mwt-pressed" : null)" title="@(siblings ? T[MyWebTreeStrings.Chart.HideSiblings] : T[MyWebTreeStrings.Chart.ShowSiblings])" aria-pressed="@siblings" @onclick="ToggleSiblings"><Icon Name="people" /></button>
+                <span class="mwt-segment" title="@T[MyWebTreeStrings.Chart.WhichAncestors]">
+                    <button type="button" class="mwt-button @(lineage == LineageScope.Bilateral ? "mwt-pressed" : null)" aria-pressed="@(lineage == LineageScope.Bilateral)" @onclick="() => SetLineage(LineageScope.Bilateral)">@T[MyWebTreeStrings.Chart.BothSides]</button>
+                    <button type="button" class="mwt-button @(lineage == LineageScope.Patrilineal ? "mwt-pressed" : null)" aria-pressed="@(lineage == LineageScope.Patrilineal)" @onclick="() => SetLineage(LineageScope.Patrilineal)">@T[MyWebTreeStrings.Chart.FathersLine]</button>
                 </span>
                 @if (HasNonBirthSets || bloodOnly)
                 {
-                    <button type="button" class="mwt-button @(bloodOnly ? "mwt-pressed" : null)" title="Hide adopted and foster links, and anyone only reached through them" aria-pressed="@(bloodOnly ? "true" : "false")" @onclick="ToggleBloodOnly">Blood relatives</button>
+                    <button type="button" class="mwt-button @(bloodOnly ? "mwt-pressed" : null)" title="@T[MyWebTreeStrings.Chart.BloodRelativesTitle]" aria-pressed="@(bloodOnly ? "true" : "false")" @onclick="ToggleBloodOnly">@T[MyWebTreeStrings.Chart.BloodRelatives]</button>
                 }
-                <button type="button" class="mwt-button" title="Switch between vertical and horizontal" @onclick="ToggleOrientation">
-                    @(orientation == TreeOrientation.Vertical ? "Vertical" : "Horizontal")
+                <button type="button" class="mwt-button" title="@T[MyWebTreeStrings.Chart.SwitchOrientation]" @onclick="ToggleOrientation">
+                    @(orientation == TreeOrientation.Vertical ? T[MyWebTreeStrings.Chart.Vertical] : T[MyWebTreeStrings.Chart.Horizontal])
                 </button>
                 <span class="mwt-divider"></span>
-                <button type="button" class="mwt-icon-button" title="Zoom out" @onclick="() => ZoomByAsync(1 / 1.15)"><Icon Name="minus" /></button>
-                <button type="button" class="mwt-icon-button" title="Zoom in" @onclick="() => ZoomByAsync(1.15)"><Icon Name="plus" /></button>
-                <button type="button" class="mwt-icon-button" title="Fit" @onclick="FitAsync"><Icon Name="fit" /></button>
+                <button type="button" class="mwt-icon-button" title="@T[MyWebTreeStrings.Chart.ZoomOut]" @onclick="() => ZoomByAsync(1 / 1.15)"><Icon Name="minus" /></button>
+                <button type="button" class="mwt-icon-button" title="@T[MyWebTreeStrings.Chart.ZoomIn]" @onclick="() => ZoomByAsync(1.15)"><Icon Name="plus" /></button>
+                <button type="button" class="mwt-icon-button" title="@T[MyWebTreeStrings.Chart.Fit]" @onclick="FitAsync"><Icon Name="fit" /></button>
             </div>
 
             <div class="mwt-viewport @(dragging ? "mwt-dragging" : null)" @ref="viewport"
@@ -352,11 +353,11 @@
                     <div class="mwt-empty">
                         <div class="mwt-empty-card">
                             <Icon Name="people" />
-                            <h2>This tree is empty</h2>
-                            <p>Add the first person and the chart will grow around them.</p>
+                            <h2>@T[MyWebTreeStrings.Chart.EmptyTitle]</h2>
+                            <p>@T[MyWebTreeStrings.Chart.EmptyBody]</p>
                             @if (Editable)
                             {
-                                <button type="button" class="mwt-button mwt-primary" @onclick="AddFirst">Add someone</button>
+                                <button type="button" class="mwt-button mwt-primary" @onclick="AddFirst">@T[MyWebTreeStrings.Chart.AddSomeone]</button>
                             }
                         </div>
                     </div>
@@ -409,20 +410,20 @@
                             @if (card.IsStub)
                             {
                                 <span class="mwt-stub-actions" style="@Place(card)" @onpointerdown:stopPropagation="true">
-                                    <button type="button" class="mwt-chip" title="Show @ShownName(person) under this family" @onclick="() => SwitchSetAsync(card.PersonId!, card.ParentSetId!)">Switch to this family</button>
+                                    <button type="button" class="mwt-chip" title="@T[MyWebTreeStrings.Chart.ShowUnderThisFamily, ShownName(person) ?? T[MyWebTreeStrings.Common.Person]]" @onclick="() => SwitchSetAsync(card.PersonId!, card.ParentSetId!)">@T[MyWebTreeStrings.Chart.SwitchToThisFamily]</button>
                                     @if (card.SeeAlso)
                                     {
-                                        <button type="button" class="mwt-chip" title="Go to @ShownName(person) where they are shown in full" @onclick="() => SeeAlsoAsync(card)">See also</button>
+                                        <button type="button" class="mwt-chip" title="@T[MyWebTreeStrings.Chart.SeeAlsoTitle, ShownName(person) ?? T[MyWebTreeStrings.Common.Person]]" @onclick="() => SeeAlsoAsync(card)">@T[MyWebTreeStrings.Chart.SeeAlso]</button>
                                     }
                                 </span>
                             }
                             else if (card.ParentSetCount > 1 && person is not null)
                             {
                                 <button type="button" class="mwt-chip mwt-families" style="@Place(card)" aria-haspopup="true" aria-expanded="@(familiesOpenFor == person.Id ? "true" : "false")"
-                                        title="@ShownName(person) has @card.ParentSetCount families" @onpointerdown:stopPropagation="true" @onclick="() => ToggleFamilies(person.Id)">@card.ParentSetCount families</button>
+                                        title="@T[MyWebTreeStrings.Chart.HasFamilies, ShownName(person) ?? T[MyWebTreeStrings.Common.Person], card.ParentSetCount]" @onpointerdown:stopPropagation="true" @onclick="() => ToggleFamilies(person.Id)">@T[MyWebTreeStrings.Chart.FamiliesCount, card.ParentSetCount]</button>
                                 @if (familiesOpenFor == person.Id)
                                 {
-                                    <div class="mwt-popover" role="menu" aria-label="Families of @ShownName(person)" style="@Place(card)" @onpointerdown:stopPropagation="true">
+                                    <div class="mwt-popover" role="menu" aria-label="@T[MyWebTreeStrings.Chart.FamiliesOf, ShownName(person) ?? T[MyWebTreeStrings.Common.Person]]" style="@Place(card)" @onpointerdown:stopPropagation="true">
                                         @foreach (var set in person.ParentSets)
                                         {
                                             bool current = set.Id == card.ParentSetId;
@@ -463,27 +464,27 @@
             @if (open.Count > 0 || child.ParentSets.Count > 0)
             {
                 <label>
-                    Family
+                    @T[MyWebTreeStrings.Panel.FamilyChooser]
                     <select @bind="choice.Value" @bind:after="() => CoerceNewFamilyType(child)">
                         @foreach (var set in open)
                         {
-                            <option value="@set.Id">Add to the family: @SetSummary(set)</option>
+                            <option value="@set.Id">@T[MyWebTreeStrings.Panel.AddToTheFamily, SetSummary(set)]</option>
                         }
-                        <option value="@NewFamily">A new family</option>
+                        <option value="@NewFamily">@T[MyWebTreeStrings.Panel.ANewFamily]</option>
                     </select>
                 </label>
             }
             @if (choice.Value == NewFamily)
             {
                 <label>
-                    @(child.ParentSets.Count == 0 ? "Parent type" : "Type of the new family")
+                    @(child.ParentSets.Count == 0 ? T[MyWebTreeStrings.Panel.ParentType] : T[MyWebTreeStrings.Panel.TypeOfTheNewFamily])
                     <select @bind="choice.Type">
                         @if (!child.ParentSets.Any(set => set.Type == ParentageType.Birth))
                         {
-                            <option value="@ParentageType.Birth">Birth</option>
+                            <option value="@ParentageType.Birth">@T[MyWebTreeStrings.Panel.Birth]</option>
                         }
-                        <option value="@ParentageType.Adopted">Adopted</option>
-                        <option value="@ParentageType.Foster">Foster</option>
+                        <option value="@ParentageType.Adopted">@T[MyWebTreeStrings.Panel.Adopted]</option>
+                        <option value="@ParentageType.Foster">@T[MyWebTreeStrings.Panel.Foster]</option>
                     </select>
                 </label>
             }

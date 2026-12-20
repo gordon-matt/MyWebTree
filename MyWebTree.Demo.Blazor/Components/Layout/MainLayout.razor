@@ -1,14 +1,29 @@
 @inherits LayoutComponentBase
+@using System.Globalization
+@inject NavigationManager Navigation
 
 <div class="demo-shell">
     <header class="demo-nav">
         <a class="demo-brand" href="">
-            <img src="img/Logo.png" alt="MyWebTree" />
-            <span>Blazor demo</span>
+            <img src="img/Logo.png" alt="@T[MyWebTreeDemoStrings.Title]" />
+            <span>@T[MyWebTreeDemoStrings.BlazorDemo]</span>
         </a>
         <nav>
-            <NavLink href="" Match="NavLinkMatch.All">Tree</NavLink>
+            <NavLink href="" Match="NavLinkMatch.All">@T[MyWebTreeDemoStrings.Tree]</NavLink>
         </nav>
+        <form method="get" data-enhance="false" class="demo-language"
+              onsubmit="this.action='/localize/culture/' + encodeURIComponent(this.culture.value)">
+            <label>
+                @T[MyWebTreeDemoStrings.Language]
+                <select name="culture" onchange="this.form.requestSubmit()">
+                    @foreach (string culture in Cultures)
+                    {
+                        <option value="@culture" selected="@IsSelected(culture)">@NativeName(culture)</option>
+                    }
+                </select>
+            </label>
+            <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+        </form>
     </header>
     <main class="demo-main">
         @Body
@@ -16,5 +31,31 @@
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>
-    Something went wrong. <a href="." class="reload">Reload</a>
+    @T[MyWebTreeDemoStrings.SomethingWentWrong] <a href="." class="reload">@T[MyWebTreeDemoStrings.Reload]</a>
 </div>
+
+@code {
+    private static readonly string[] Cultures =
+    [
+        "en", "ar", "de-AT", "de-DE", "es-ES", "es-MX", "fr-CA", "fr-FR", "he", "hi", "id", "it",
+        "ja", "ko", "nl", "pl", "pt-BR", "pt-PT", "ru", "sv", "tr", "vi", "zh-Hans", "zh-Hant",
+    ];
+
+    private string ReturnUrl
+    {
+        get
+        {
+            string path = Navigation.ToBaseRelativePath(Navigation.Uri);
+            return string.IsNullOrEmpty(path) ? "/" : "/" + path;
+        }
+    }
+
+    private static bool IsSelected(string culture)
+    {
+        string current = CultureInfo.CurrentUICulture.Name;
+        return string.Equals(current, culture, StringComparison.OrdinalIgnoreCase)
+            || current.StartsWith(culture + "-", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string NativeName(string culture) => CultureInfo.GetCultureInfo(culture).NativeName;
+}

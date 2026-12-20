@@ -1,3 +1,4 @@
+using MyWebTree.Localization;
 using MyWebTree.Models;
 using MyWebTree.Services;
 
@@ -41,7 +42,7 @@ public static class FamilyGraphEditor
         var map = Index(people);
         if (!map.TryGetValue(request.RelatesToPersonId, out var anchor))
         {
-            return Result<IReadOnlyList<PersonData>>.NotFound("That person is no longer in the tree.");
+            return Result<IReadOnlyList<PersonData>>.NotFound(MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.PersonGone));
         }
 
         var written = Clean(request.Person, GenderFor(request.Kind, request.Person.Gender, anchor.Gender));
@@ -66,7 +67,7 @@ public static class FamilyGraphEditor
             case RelativeKind.Spouse:
                 if (anchor.Spouses.Contains(created.Id))
                 {
-                    return Result<IReadOnlyList<PersonData>>.Conflict("Those two are already spouses.");
+                    return Result<IReadOnlyList<PersonData>>.Conflict(MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.AlreadySpouses));
                 }
 
                 map[created.Id] = created;
@@ -85,7 +86,7 @@ public static class FamilyGraphEditor
                 break;
 
             default:
-                return Result<IReadOnlyList<PersonData>>.Invalid(new ValidationError(nameof(request.Kind), "Choose which relative to add."));
+                return Result<IReadOnlyList<PersonData>>.Invalid(new ValidationError(nameof(request.Kind), MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.ChooseRelative)));
         }
 
         return Validate(List(map));
@@ -101,7 +102,7 @@ public static class FamilyGraphEditor
         var map = Index(people);
         if (!map.TryGetValue(personId, out var existing))
         {
-            return Result<IReadOnlyList<PersonData>>.NotFound("That person is no longer in the tree.");
+            return Result<IReadOnlyList<PersonData>>.NotFound(MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.PersonGone));
         }
 
         var written = Clean(model);
@@ -137,7 +138,7 @@ public static class FamilyGraphEditor
         var map = Index(people);
         if (!map.ContainsKey(personId))
         {
-            return Result<IReadOnlyList<PersonData>>.NotFound("That person is no longer in the tree.");
+            return Result<IReadOnlyList<PersonData>>.NotFound(MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.PersonGone));
         }
 
         FamilyLinks.Unlink(map, personId);
@@ -167,13 +168,13 @@ public static class FamilyGraphEditor
     {
         if (string.Equals(personId, otherId, StringComparison.Ordinal))
         {
-            return Invalid("A person can't be linked to themself.");
+            return Invalid(MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.CannotLinkSelf));
         }
 
         var map = Index(people);
         if (!map.ContainsKey(personId) || !map.ContainsKey(otherId))
         {
-            return Result<IReadOnlyList<PersonData>>.NotFound("That person is no longer in the tree.");
+            return Result<IReadOnlyList<PersonData>>.NotFound(MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.PersonGone));
         }
 
         return kind switch
@@ -181,7 +182,7 @@ public static class FamilyGraphEditor
             LinkKind.Parent => LinkParent(map, map[personId], map[otherId], parentSet),
             LinkKind.Child => LinkParent(map, map[otherId], map[personId], parentSet),
             LinkKind.Spouse => LinkSpouse(map, map[personId], map[otherId]),
-            _ => Invalid("Choose which link to make."),
+            _ => Invalid(MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.ChooseLink)),
         };
     }
 
@@ -204,7 +205,7 @@ public static class FamilyGraphEditor
         var map = Index(people);
         if (!map.TryGetValue(personId, out var person) || !map.TryGetValue(otherId, out var other))
         {
-            return Result<IReadOnlyList<PersonData>>.NotFound("That person is no longer in the tree.");
+            return Result<IReadOnlyList<PersonData>>.NotFound(MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.PersonGone));
         }
 
         if (person.Spouses.Contains(otherId))
@@ -229,7 +230,7 @@ public static class FamilyGraphEditor
         }
         else
         {
-            return Result<IReadOnlyList<PersonData>>.NotFound("Those two are not linked.");
+            return Result<IReadOnlyList<PersonData>>.NotFound(MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.NotLinked));
         }
 
         return Validate(List(map));
@@ -255,36 +256,36 @@ public static class FamilyGraphEditor
         var map = Index(people);
         if (!map.TryGetValue(personId, out var child))
         {
-            return Result<IReadOnlyList<PersonData>>.NotFound("That person is no longer in the tree.");
+            return Result<IReadOnlyList<PersonData>>.NotFound(MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.PersonGone));
         }
 
         if (parentIds.Count is < 1 or > 2)
         {
-            return Invalid("A set of parents needs one or two people.");
+            return Invalid(MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.NeedOneOrTwoParents));
         }
 
         if (parentIds.Distinct(StringComparer.Ordinal).Count() != parentIds.Count)
         {
-            return Invalid(child.DisplayName + " lists the same parent twice.");
+            return Invalid(MyWebTreeText.Format(MyWebTreeCoreStrings.Rules.ListsSameParentTwice, child.DisplayName));
         }
 
         // Birth parents are the family the child was born into, so there is only one of them. Adopted and foster
         // families can be added beside it.
         if (type == ParentageType.Birth && child.ParentSets.Any(set => set.Type == ParentageType.Birth))
         {
-            return Result<IReadOnlyList<PersonData>>.Conflict(child.DisplayName + " already has birth parents.");
+            return Result<IReadOnlyList<PersonData>>.Conflict(MyWebTreeText.Format(MyWebTreeCoreStrings.Rules.AlreadyHasBirthParents, child.DisplayName));
         }
 
         foreach (string parentId in parentIds)
         {
             if (!map.ContainsKey(parentId))
             {
-                return Result<IReadOnlyList<PersonData>>.NotFound("That person is no longer in the tree.");
+                return Result<IReadOnlyList<PersonData>>.NotFound(MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.PersonGone));
             }
 
             if (parentId == personId)
             {
-                return Invalid("A person can't be linked to themself.");
+                return Invalid(MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.CannotLinkSelf));
             }
         }
 
@@ -299,7 +300,7 @@ public static class FamilyGraphEditor
 
         if (child.ParentSets.Any(set => ParentSetRules.SameFamily(set, added)))
         {
-            return Result<IReadOnlyList<PersonData>>.Conflict(child.DisplayName + " already has that set of parents.");
+            return Result<IReadOnlyList<PersonData>>.Conflict(MyWebTreeText.Format(MyWebTreeCoreStrings.Rules.AlreadyHasThatSet, child.DisplayName));
         }
 
         FamilyLinks.SetParentSets(map, personId, [.. child.ParentSets, added]);
@@ -332,13 +333,13 @@ public static class FamilyGraphEditor
         {
             if (type == ParentageType.Birth && child.ParentSets.Any(other => other.Id != set.Id && other.Type == ParentageType.Birth))
             {
-                return Result<ParentSetData>.Conflict(child.DisplayName + " already has birth parents.");
+                return Result<ParentSetData>.Conflict(MyWebTreeText.Format(MyWebTreeCoreStrings.Rules.AlreadyHasBirthParents, child.DisplayName));
             }
 
             // A birth set has no date of its own. The child's birth date is that date.
             var changed = set with { Type = type, Date = type == ParentageType.Birth ? null : set.Date };
             return child.ParentSets.Any(other => other.Id != set.Id && ParentSetRules.SameFamily(other, changed))
-                ? Result<ParentSetData>.Conflict(child.DisplayName + " already has that set of parents.")
+                ? Result<ParentSetData>.Conflict(MyWebTreeText.Format(MyWebTreeCoreStrings.Rules.AlreadyHasThatSet, child.DisplayName))
                 : Result<ParentSetData>.Success(changed);
         });
 
@@ -355,12 +356,12 @@ public static class FamilyGraphEditor
         var map = Index(people);
         if (!map.TryGetValue(personId, out var child))
         {
-            return Result<IReadOnlyList<PersonData>>.NotFound("That person is no longer in the tree.");
+            return Result<IReadOnlyList<PersonData>>.NotFound(MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.PersonGone));
         }
 
         if (child.ParentSets.All(set => set.Id != setId))
         {
-            return Result<IReadOnlyList<PersonData>>.NotFound("That set of parents is no longer there.");
+            return Result<IReadOnlyList<PersonData>>.NotFound(MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.SetGone));
         }
 
         FamilyLinks.SetParentSets(map, personId, child.ParentSets.Select(set => set with { IsPrimary = set.Id == setId }).ToList());
@@ -397,12 +398,12 @@ public static class FamilyGraphEditor
         var map = Index(people);
         if (!map.TryGetValue(personId, out var child))
         {
-            return Result<IReadOnlyList<PersonData>>.NotFound("That person is no longer in the tree.");
+            return Result<IReadOnlyList<PersonData>>.NotFound(MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.PersonGone));
         }
 
         if (child.ParentSets.All(set => set.Id != setId))
         {
-            return Result<IReadOnlyList<PersonData>>.NotFound("That set of parents is no longer there.");
+            return Result<IReadOnlyList<PersonData>>.NotFound(MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.SetGone));
         }
 
         FamilyLinks.SetParentSets(map, personId, child.ParentSets.Where(set => set.Id != setId).ToList());
@@ -426,17 +427,17 @@ public static class FamilyGraphEditor
                 || person.Children.Contains(person.Id)
                 || person.ParentSets.Any(set => set.ParentIds.Contains(person.Id)))
             {
-                return Invalid(person.DisplayName + " can't be related to themself.");
+                return Invalid(MyWebTreeText.Format(MyWebTreeCoreStrings.Rules.CannotRelateToSelf, person.DisplayName));
             }
 
             if (person.ParentSets.Select(set => set.Id).Distinct(StringComparer.Ordinal).Count() != person.ParentSets.Count)
             {
-                return Invalid(person.DisplayName + " has two sets of parents with the same id.");
+                return Invalid(MyWebTreeText.Format(MyWebTreeCoreStrings.Rules.TwoSetsSameId, person.DisplayName));
             }
 
             if (person.ParentSets.Count(set => set.Type == ParentageType.Birth) > 1)
             {
-                return Invalid(person.DisplayName + " already has birth parents.");
+                return Invalid(MyWebTreeText.Format(MyWebTreeCoreStrings.Rules.AlreadyHasBirthParents, person.DisplayName));
             }
 
             for (int i = 0; i < person.ParentSets.Count; i++)
@@ -444,29 +445,29 @@ public static class FamilyGraphEditor
                 var set = person.ParentSets[i];
                 if (set.ParentIds.Count > 2)
                 {
-                    return Invalid(person.DisplayName + " has more than two parents.");
+                    return Invalid(MyWebTreeText.Format(MyWebTreeCoreStrings.Rules.MoreThanTwoParents, person.DisplayName));
                 }
 
                 if (set.ParentIds.Distinct(StringComparer.Ordinal).Count() != set.ParentIds.Count)
                 {
-                    return Invalid(person.DisplayName + " lists the same parent twice.");
+                    return Invalid(MyWebTreeText.Format(MyWebTreeCoreStrings.Rules.ListsSameParentTwice, person.DisplayName));
                 }
 
                 if (person.ParentSets.Skip(i + 1).Any(other => ParentSetRules.SameFamily(set, other)))
                 {
-                    return Invalid(person.DisplayName + " has the same set of parents more than once.");
+                    return Invalid(MyWebTreeText.Format(MyWebTreeCoreStrings.Rules.SameSetMoreThanOnce, person.DisplayName));
                 }
 
                 if (set.Date is PartialDate placed && person.BirthDate is PartialDate born && placed.IsBefore(born))
                 {
-                    return Invalid(person.DisplayName + "'s parents are dated before they were born.");
+                    return Invalid(MyWebTreeText.Format(MyWebTreeCoreStrings.Rules.ParentsDatedBeforeBirth, person.DisplayName));
                 }
 
                 foreach (string parentId in set.ParentIds)
                 {
                     if (!map.TryGetValue(parentId, out var parent) || !parent.Children.Contains(person.Id))
                     {
-                        return Invalid("Parent and child links have to point both ways.");
+                        return Invalid(MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.ParentChildBothWays));
                     }
 
                     string? dated = ParentageProblem(parent, person);
@@ -481,23 +482,23 @@ public static class FamilyGraphEditor
             {
                 if (!map.TryGetValue(spouseId, out var spouse) || !spouse.Spouses.Contains(person.Id))
                 {
-                    return Invalid("A marriage has to be recorded for both people.");
+                    return Invalid(MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.MarriageBothWays));
                 }
 
                 if (IsAncestor(map, person.Id, spouseId) || IsAncestor(map, spouseId, person.Id))
                 {
-                    return Invalid(person.DisplayName + " can't be both married to and descended from the same person.");
+                    return Invalid(MyWebTreeText.Format(MyWebTreeCoreStrings.Rules.MarriedAndDescended, person.DisplayName));
                 }
             }
 
             if (IsAncestor(map, person.Id, person.Id))
             {
-                return Invalid("That would make " + person.DisplayName + " their own ancestor.");
+                return Invalid(MyWebTreeText.Format(MyWebTreeCoreStrings.Rules.OwnAncestor, person.DisplayName));
             }
 
             if (person.BirthDate is PartialDate birth && person.DeathDate is PartialDate died && died.IsBefore(birth))
             {
-                return Invalid(person.DisplayName + "'s death is dated before their birth.");
+                return Invalid(MyWebTreeText.Format(MyWebTreeCoreStrings.Rules.DeathBeforeBirth, person.DisplayName));
             }
         }
 
@@ -513,13 +514,13 @@ public static class FamilyGraphEditor
         var map = Index(people);
         if (!map.TryGetValue(personId, out var child))
         {
-            return Result<IReadOnlyList<PersonData>>.NotFound("That person is no longer in the tree.");
+            return Result<IReadOnlyList<PersonData>>.NotFound(MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.PersonGone));
         }
 
         var set = child.ParentSets.FirstOrDefault(item => item.Id == setId);
         if (set is null)
         {
-            return Result<IReadOnlyList<PersonData>>.NotFound("That set of parents is no longer there.");
+            return Result<IReadOnlyList<PersonData>>.NotFound(MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.SetGone));
         }
 
         var changed = change(child, set);
@@ -553,7 +554,7 @@ public static class FamilyGraphEditor
             var named = holding.FirstOrDefault(set => set.Id == parentSetId);
             if (named is null)
             {
-                return Result<IReadOnlyList<PersonData>>.NotFound("Those two are not linked in that set of parents.");
+                return Result<IReadOnlyList<PersonData>>.NotFound(MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.NotLinkedInThatSet));
             }
 
             target = named;
@@ -564,7 +565,7 @@ public static class FamilyGraphEditor
         }
         else
         {
-            return Invalid(parent.DisplayName + " is a parent of " + child.DisplayName + " in more than one set. Choose which one to unlink.");
+            return Invalid(MyWebTreeText.Format(MyWebTreeCoreStrings.Rules.ParentInMoreThanOneSet, parent.DisplayName, child.DisplayName));
         }
 
         var next = child.ParentSets
@@ -582,7 +583,7 @@ public static class FamilyGraphEditor
     {
         if (person.Spouses.Contains(other.Id))
         {
-            return Result<IReadOnlyList<PersonData>>.Conflict("Those two are already spouses.");
+            return Result<IReadOnlyList<PersonData>>.Conflict(MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.AlreadySpouses));
         }
 
         FamilyLinks.Spouse(map, person.Id, other.Id);
@@ -626,12 +627,12 @@ public static class FamilyGraphEditor
             };
             if (placed.Type == ParentageType.Birth && sets.Any(set => set.Type == ParentageType.Birth))
             {
-                return Result<ParentSetData>.Conflict(child.DisplayName + " already has birth parents.");
+                return Result<ParentSetData>.Conflict(MyWebTreeText.Format(MyWebTreeCoreStrings.Rules.AlreadyHasBirthParents, child.DisplayName));
             }
 
             if (sets.Any(set => ParentSetRules.SameFamily(set, placed)))
             {
-                return Result<ParentSetData>.Conflict(child.DisplayName + " already has that set of parents.");
+                return Result<ParentSetData>.Conflict(MyWebTreeText.Format(MyWebTreeCoreStrings.Rules.AlreadyHasThatSet, child.DisplayName));
             }
 
             sets.Add(placed);
@@ -643,30 +644,34 @@ public static class FamilyGraphEditor
                 : sets.FirstOrDefault(set => set.Id == target.ParentSetId);
             if (existing is null)
             {
-                return Result<ParentSetData>.NotFound("That set of parents is no longer there.");
+                return Result<ParentSetData>.NotFound(MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.SetGone));
             }
 
             if (existing.ParentIds.Contains(parent.Id))
             {
-                return Result<ParentSetData>.Conflict("Those two are already parent and child.");
+                return Result<ParentSetData>.Conflict(MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.AlreadyParentAndChild));
             }
 
             if (existing.ParentIds.Count >= 2)
             {
-                string where = sets.Count > 1 ? " in that family." : ".";
-                return Result<ParentSetData>.Invalid(new ValidationError(string.Empty, child.DisplayName + " already has two parents" + where));
+                string message = sets.Count > 1
+                    ? MyWebTreeText.Format(MyWebTreeCoreStrings.Rules.AlreadyHasTwoParentsInThatFamily, child.DisplayName)
+                    : MyWebTreeText.Format(MyWebTreeCoreStrings.Rules.AlreadyHasTwoParents, child.DisplayName);
+                return Result<ParentSetData>.Invalid(new ValidationError(string.Empty, message));
             }
 
             if (enforceRole && existing.ParentIds.Any(id => map.TryGetValue(id, out var member) && member.Gender == role))
             {
-                string word = role == Gender.Male ? "a father" : "a mother";
-                return Result<ParentSetData>.Invalid(new ValidationError(string.Empty, child.DisplayName + " already has " + word + "."));
+                string message = role == Gender.Male
+                    ? MyWebTreeText.Format(MyWebTreeCoreStrings.Rules.AlreadyHasFather, child.DisplayName)
+                    : MyWebTreeText.Format(MyWebTreeCoreStrings.Rules.AlreadyHasMother, child.DisplayName);
+                return Result<ParentSetData>.Invalid(new ValidationError(string.Empty, message));
             }
 
             placed = existing with { ParentIds = [.. existing.ParentIds, parent.Id] };
             if (sets.Any(set => set.Id != existing.Id && ParentSetRules.SameFamily(set, placed)))
             {
-                return Result<ParentSetData>.Invalid(new ValidationError(string.Empty, child.DisplayName + " already has that set of parents."));
+                return Result<ParentSetData>.Invalid(new ValidationError(string.Empty, MyWebTreeText.Format(MyWebTreeCoreStrings.Rules.AlreadyHasThatSet, child.DisplayName)));
             }
 
             sets[sets.IndexOf(existing)] = placed;
@@ -697,7 +702,7 @@ public static class FamilyGraphEditor
             && child.BirthDate is PartialDate childBorn
             && childBorn.IsBefore(parentBorn))
         {
-            return child.DisplayName + " was born before " + parent.DisplayName + ".";
+            return MyWebTreeText.Format(MyWebTreeCoreStrings.Rules.BornBefore, child.DisplayName, parent.DisplayName);
         }
 
         return null;
@@ -709,14 +714,14 @@ public static class FamilyGraphEditor
             && right.BirthDate is PartialDate rightBorn
             && leftDied.IsBefore(rightBorn))
         {
-            return left.DisplayName + " died before " + right.DisplayName + " was born.";
+            return MyWebTreeText.Format(MyWebTreeCoreStrings.Rules.DiedBeforeBorn, left.DisplayName, right.DisplayName);
         }
 
         if (right.DeathDate is PartialDate rightDied
             && left.BirthDate is PartialDate leftBorn
             && rightDied.IsBefore(leftBorn))
         {
-            return right.DisplayName + " died before " + left.DisplayName + " was born.";
+            return MyWebTreeText.Format(MyWebTreeCoreStrings.Rules.DiedBeforeBorn, right.DisplayName, left.DisplayName);
         }
 
         return null;
@@ -777,12 +782,12 @@ public static class FamilyGraphEditor
         {
             if (!map.ContainsKey(otherParentId))
             {
-                return Result.NotFound("The other parent is no longer in the tree.");
+                return Result.NotFound(MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.OtherParentGone));
             }
 
             if (!anchor.Spouses.Contains(otherParentId))
             {
-                return Result.Invalid(new ValidationError(nameof(otherParentId), "The other parent needs to be a spouse."));
+                return Result.Invalid(new ValidationError(nameof(otherParentId), MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.OtherParentMustBeSpouse)));
             }
         }
 
@@ -806,19 +811,19 @@ public static class FamilyGraphEditor
         string last = model.FamilyName.Trim();
         if (first.Length == 0 && last.Length == 0)
         {
-            return Result<PersonWriteModel>.Invalid(new ValidationError(nameof(model.GivenNames), "Give this person a name."));
+            return Result<PersonWriteModel>.Invalid(new ValidationError(nameof(model.GivenNames), MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.GivePersonAName)));
         }
 
         if (first.Length > Constants.MaxLengths.PersonName || last.Length > Constants.MaxLengths.PersonName)
         {
             return Result<PersonWriteModel>.Invalid(new ValidationError(
                 nameof(model.GivenNames),
-                $"Names can be at most {Constants.MaxLengths.PersonName} characters."));
+                MyWebTreeText.Format(MyWebTreeCoreStrings.Rules.NamesTooLong, Constants.MaxLengths.PersonName)));
         }
 
         if (model.BirthDate is PartialDate born && model.DeathDate is PartialDate died && died.IsBefore(born))
         {
-            return Result<PersonWriteModel>.Invalid(new ValidationError(nameof(model.DeathDate), "Death can't be dated before birth."));
+            return Result<PersonWriteModel>.Invalid(new ValidationError(nameof(model.DeathDate), MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.DeathDatedBeforeBirth)));
         }
 
         string? place = NullIfBlank(model.BirthPlace);
@@ -827,22 +832,22 @@ public static class FamilyGraphEditor
         string? notes = NullIfBlank(model.Notes);
         if (place is { Length: > Constants.MaxLengths.Place })
         {
-            return Result<PersonWriteModel>.Invalid(new ValidationError(nameof(model.BirthPlace), "Birth place is too long."));
+            return Result<PersonWriteModel>.Invalid(new ValidationError(nameof(model.BirthPlace), MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.BirthPlaceTooLong)));
         }
 
         if (deathPlace is { Length: > Constants.MaxLengths.Place })
         {
-            return Result<PersonWriteModel>.Invalid(new ValidationError(nameof(model.DeathPlace), "Death place is too long."));
+            return Result<PersonWriteModel>.Invalid(new ValidationError(nameof(model.DeathPlace), MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.DeathPlaceTooLong)));
         }
 
         if (avatar is { Length: > Constants.MaxLengths.AvatarUrl })
         {
-            return Result<PersonWriteModel>.Invalid(new ValidationError(nameof(model.AvatarUrl), "The picture address is too long."));
+            return Result<PersonWriteModel>.Invalid(new ValidationError(nameof(model.AvatarUrl), MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.PictureTooLong)));
         }
 
         if (notes is { Length: > Constants.MaxLengths.Notes })
         {
-            return Result<PersonWriteModel>.Invalid(new ValidationError(nameof(model.Notes), "Notes are too long."));
+            return Result<PersonWriteModel>.Invalid(new ValidationError(nameof(model.Notes), MyWebTreeText.Text(MyWebTreeCoreStrings.Rules.NotesTooLong)));
         }
 
         return Result<PersonWriteModel>.Success(model with

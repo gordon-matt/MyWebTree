@@ -49,6 +49,7 @@ Reference `MyWebTree.Components` for the UI. Reference `MyWebTree.Services` and 
 ```csharp
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services
+    .AddMyWebTreeComponents()
     .AddMyWebTreeServices()
     .AddMyWebTreeSqlite(builder.Configuration.GetConnectionString("MyWebTree"));
 
@@ -107,7 +108,7 @@ Parameters: `People`, `FocusPersonId`, `Changed`, `Editable` (default `true`), `
 
 ## Integrating with your own people
 
-Use this path when people already live in the host: posts, photos, accounts, or anything else that must not be deleted just because they disappeared from a save payload. Reference `MyWebTree.Components` and `MyWebTree.Core` only. Do not call `IFamilyTreeService.SaveAsync`. That method replaces every relationship in the tree and deletes people who are missing from the list.
+Use this path when people already live in the host: posts, photos, accounts, or anything else that must not be deleted just because they disappeared from a save payload. Reference `MyWebTree.Components` and `MyWebTree.Core` only. Call `AddMyWebTreeComponents()` so the chart's language packs are registered. Do not call `IFamilyTreeService.SaveAsync`. That method replaces every relationship in the tree and deletes people who are missing from the list.
 
 Map the host's rows to `PersonData` on the way in. Ids are strings, so a placeholder card that has never been saved can sit beside a real person. `Changed` is the way out.
 
@@ -292,9 +293,13 @@ var kim = new PersonData
 - Depth steppers run from 0 to 8 generations. They only change the drawing, not the data, so they do not raise `Changed`. Neither does choosing another family for someone.
 - `IFamilyTreeService.SaveAsync` writes the whole graph: it replaces relationships and deletes stored people who are not in the payload. That is the right save for a tree MyWebTree owns. It is the wrong save for a host whose people have other rows pointing at them.
 
+## Localization
+
+UI text, kinship labels, and validation messages go through Localize.NET. Each package ships an invariant English pack plus the same cultures as LogVue. `AddMyWebTreeComponents()` and `AddMyWebTreeServices()` call `AddLocalize(isLibrary: true)`. A host that already called `AddLocalize()` keeps that localizer. The chart follows `CurrentUICulture`. A host that wants the culture cookie can call `UseLocalize()` and `MapLocalizeCulture()` from Localize.Components. Sample family names, places, and notes stay as stored data.
+
 ## Demo
 
-`MyWebTree.Demo.Blazor` runs at https://localhost:7427. It reads `Database:Provider`, uses SQLite when that setting is missing, seeds the Ward family, and saves through `IFamilyTreeService`. Reset demo deletes every saved tree and loads the Ward family again.
+`MyWebTree.Demo.Blazor` runs at https://localhost:7427. It reads `Database:Provider`, uses SQLite when that setting is missing, seeds the Ward family, and saves through `IFamilyTreeService`. Reset demo deletes every saved tree and loads the Ward family again. The language select switches the demo and the chart.
 
 ## Credits
 

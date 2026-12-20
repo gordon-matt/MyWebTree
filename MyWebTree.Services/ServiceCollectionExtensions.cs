@@ -1,3 +1,4 @@
+using Localize;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace MyWebTree.Services;
@@ -32,6 +33,7 @@ public static class ServiceCollectionExtensions
 
             services.TryAddScoped<IFamilyTreeService, FamilyTreeService>();
             services.AddHostedService<Hosting.MyWebTreeDatabaseInitializer>();
+            services.AddLocalize(isLibrary: true);
             return services;
         }
 

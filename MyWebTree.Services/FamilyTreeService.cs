@@ -1,8 +1,12 @@
+using Microsoft.Extensions.Localization;
+using MyWebTree.Services.Localization;
+
 namespace MyWebTree.Services;
 
 /// <summary>The stored-tree implementation of <see cref="IFamilyTreeService"/>.</summary>
 public sealed class FamilyTreeService(
     ILogger<FamilyTreeService> logger,
+    IStringLocalizer localizer,
     IRepository<FamilyTree> trees,
     IRepository<Person> people,
     IRepository<PersonRelationship> relationships,
@@ -39,7 +43,7 @@ public sealed class FamilyTreeService(
         var tree = await trees.FindOneAsync(treeId);
         if (tree is null)
         {
-            return Result<FamilyTreeDetail>.NotFound("That family tree no longer exists.");
+            return Result<FamilyTreeDetail>.NotFound(localizer[MyWebTreeServicesStrings.TreeGone]);
         }
 
         var members = (await people.FindAsync(new SearchOptions<Person>
@@ -84,7 +88,7 @@ public sealed class FamilyTreeService(
         string? about = NullIfBlank(description);
         if (about is { Length: > Constants.MaxLengths.Description })
         {
-            return Result<FamilyTreeDetail>.Invalid(new ValidationError(nameof(description), "The description is too long."));
+            return Result<FamilyTreeDetail>.Invalid(new ValidationError(nameof(description), localizer[MyWebTreeServicesStrings.DescriptionTooLong]));
         }
 
         var now = DateTime.UtcNow;
@@ -112,7 +116,7 @@ public sealed class FamilyTreeService(
         var tree = await trees.FindOneAsync(treeId);
         if (tree is null)
         {
-            return Result<FamilyTreeDetail>.NotFound("That family tree no longer exists.");
+            return Result<FamilyTreeDetail>.NotFound(localizer[MyWebTreeServicesStrings.TreeGone]);
         }
 
         tree.Name = validated.Value;
@@ -127,7 +131,7 @@ public sealed class FamilyTreeService(
         var tree = await trees.FindOneAsync(treeId);
         if (tree is null)
         {
-            return Result.NotFound("That family tree no longer exists.");
+            return Result.NotFound(localizer[MyWebTreeServicesStrings.TreeGone]);
         }
 
         var token = ContextOptions.ForCancellationToken(cancellationToken);
@@ -153,7 +157,7 @@ public sealed class FamilyTreeService(
         var incoming = peopleGraph.Where(person => !person.IsPlaceholder).ToList();
         if (incoming.Select(person => person.Id).Distinct(StringComparer.Ordinal).Count() != incoming.Count)
         {
-            return Result<FamilyTreeDetail>.Invalid(new ValidationError(nameof(peopleGraph), "Two people were given the same id."));
+            return Result<FamilyTreeDetail>.Invalid(new ValidationError(nameof(peopleGraph), localizer[MyWebTreeServicesStrings.DuplicateIds]));
         }
 
         var validated = FamilyGraphEditor.Validate(incoming);
@@ -168,7 +172,7 @@ public sealed class FamilyTreeService(
         var tree = await trees.FindOneAsync(treeId);
         if (tree is null)
         {
-            return Result<FamilyTreeDetail>.NotFound("That family tree no longer exists.");
+            return Result<FamilyTreeDetail>.NotFound(localizer[MyWebTreeServicesStrings.TreeGone]);
         }
 
         var token = ContextOptions.ForCancellationToken(cancellationToken);
@@ -507,17 +511,17 @@ public sealed class FamilyTreeService(
         entity.Notes = person.Notes;
     }
 
-    private static Result<string> CleanName(string name)
+    private Result<string> CleanName(string name)
     {
         string trimmed = name.Trim();
         if (trimmed.Length == 0)
         {
-            return Result<string>.Invalid(new ValidationError(nameof(name), "Give the tree a name."));
+            return Result<string>.Invalid(new ValidationError(nameof(name), localizer[MyWebTreeServicesStrings.GiveTreeAName]));
         }
 
         if (trimmed.Length > Constants.MaxLengths.TreeName)
         {
-            return Result<string>.Invalid(new ValidationError(nameof(name), "That name is too long."));
+            return Result<string>.Invalid(new ValidationError(nameof(name), localizer[MyWebTreeServicesStrings.NameTooLong]));
         }
 
         return Result<string>.Success(trimmed);

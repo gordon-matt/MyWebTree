@@ -4,14 +4,14 @@
 
 <div class="demo-toolbar">
     <div>
-        <h1>@(detail?.Name ?? "Family tree")</h1>
-        <p class="demo-muted">Click a card to read about them and put them at the center of the tree.</p>
+        <h1>@(detail?.Name ?? T[MyWebTreeDemoStrings.FamilyTree])</h1>
+        <p class="demo-muted">@T[MyWebTreeDemoStrings.ClickACard]</p>
     </div>
     <div class="demo-controls">
         @if (summaries.Count > 1)
         {
             <label>
-                Tree
+                @T[MyWebTreeDemoStrings.Tree]
                 <select value="@detail?.Id" @onchange="OnTreeChanged">
                     @foreach (var summary in summaries)
                     {
@@ -21,28 +21,28 @@
             </label>
         }
         <label>
-            Theme
+            @T[MyWebTreeDemoStrings.Theme]
             <select @bind="theme">
-                <option value="auto">Auto</option>
-                <option value="light">Light</option>
-                <option value="dark">Dark</option>
+                <option value="auto">@T[MyWebTreeDemoStrings.Auto]</option>
+                <option value="light">@T[MyWebTreeDemoStrings.Light]</option>
+                <option value="dark">@T[MyWebTreeDemoStrings.Dark]</option>
             </select>
         </label>
         <label>
             <input type="checkbox" @bind="capitalizeFamilyNames" />
-            Capitalize Family Names
+            @T[MyWebTreeDemoStrings.CapitalizeFamilyNames]
         </label>
-        <button type="button" @onclick="CreateEmptyAsync">New tree</button>
-        <button type="button" @onclick="() => confirmReset = true">Reset demo</button>
+        <button type="button" @onclick="CreateEmptyAsync">@T[MyWebTreeDemoStrings.NewTree]</button>
+        <button type="button" @onclick="() => confirmReset = true">@T[MyWebTreeDemoStrings.ResetDemo]</button>
     </div>
 </div>
 
 @if (confirmReset)
 {
     <p class="demo-confirm">
-        This deletes every tree and loads the Ward family again.
-        <button type="button" disabled="@resetting" @onclick="ResetDemoAsync">Reset</button>
-        <button type="button" disabled="@resetting" @onclick="() => confirmReset = false">Cancel</button>
+        @T[MyWebTreeDemoStrings.ResetConfirm]
+        <button type="button" disabled="@resetting" @onclick="ResetDemoAsync">@T[MyWebTreeDemoStrings.Reset]</button>
+        <button type="button" disabled="@resetting" @onclick="() => confirmReset = false">@T[MyWebTreeDemoStrings.Cancel]</button>
     </p>
 }
 
@@ -53,7 +53,7 @@
 
 @if (detail is null)
 {
-    <p class="demo-muted">Loading the family…</p>
+    <p class="demo-muted">@T[MyWebTreeDemoStrings.Loading]</p>
 }
 else
 {
@@ -164,7 +164,7 @@ else
 
     private async Task CreateEmptyAsync()
     {
-        var created = await Trees.CreateAsync("New tree", null);
+        var created = await Trees.CreateAsync(T[MyWebTreeDemoStrings.NewTree], null);
         if (!created.IsSuccess)
         {
             error = created.GetDisplayMessage();

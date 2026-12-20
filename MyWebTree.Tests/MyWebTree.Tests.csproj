@@ -18,7 +18,17 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<FrameworkReference Include="Microsoft.AspNetCore.App" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Localize.Core" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\MyWebTree.Components\MyWebTree.Components.csproj" />
 		<ProjectReference Include="..\MyWebTree.Data.Sqlite\MyWebTree.Data.Sqlite.csproj" />
+		<ProjectReference Include="..\MyWebTree.Demo.Blazor\MyWebTree.Demo.Blazor.csproj" />
 		<ProjectReference Include="..\MyWebTree.Services\MyWebTree.Services.csproj" />
 	</ItemGroup>
 
