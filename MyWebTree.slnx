@@ -1,7 +1,4 @@
 <Solution>
-  <Folder Name="/Solution Items/">
-    <File Path="Directory.Build.props" />
-  </Folder>
   <Folder Name="/Data/">
     <Project Path="MyWebTree.Data/MyWebTree.Data.csproj" />
     <Project Path="MyWebTree.Data.MySql/MyWebTree.Data.MySql.csproj" />
@@ -16,5 +13,15 @@
   <Project Path="MyWebTree.Services/MyWebTree.Services.csproj" />
   <Project Path="MyWebTree.Components/MyWebTree.Components.csproj" />
   <Project Path="MyWebTree.Tests/MyWebTree.Tests.csproj" />
+  <Folder Name="/_Solution Items/">
+    <File Path=".cursorignore" />
+    <File Path=".editorconfig" />
+    <File Path=".gitignore" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="LICENSE.txt" />
+    <File Path="NuGet-Push.ps1" />
+    <File Path="README.md" />
+  </Folder>
   <Project Path="MyWebTree.Components.Tests/MyWebTree.Components.Tests.csproj" />
 </Solution>
