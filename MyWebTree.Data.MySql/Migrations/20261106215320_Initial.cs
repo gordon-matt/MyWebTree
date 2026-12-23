@@ -1,6 +1,6 @@
 ﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
-using MySql.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Metadata;
 
 #nullable disable
 
@@ -13,14 +13,14 @@ namespace MyWebTree.Data.MySql.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.AlterDatabase()
-                .Annotation("MySQL:Charset", "utf8mb4");
+                .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
                 name: "MyWebTree_ParentSetMembers",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySQL:ValueGenerationStrategy", MySQLValueGenerationStrategy.IdentityColumn),
+                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
                     TreeId = table.Column<int>(type: "int", nullable: false),
                     ParentSetId = table.Column<int>(type: "int", nullable: false),
                     ParentPersonId = table.Column<int>(type: "int", nullable: false)
@@ -29,14 +29,14 @@ namespace MyWebTree.Data.MySql.Migrations
                 {
                     table.PrimaryKey("PK_MyWebTree_ParentSetMembers", x => x.Id);
                 })
-                .Annotation("MySQL:Charset", "utf8mb4");
+                .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
                 name: "MyWebTree_ParentSets",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySQL:ValueGenerationStrategy", MySQLValueGenerationStrategy.IdentityColumn),
+                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
                     TreeId = table.Column<int>(type: "int", nullable: false),
                     ChildPersonId = table.Column<int>(type: "int", nullable: false),
                     Type = table.Column<int>(type: "int", nullable: false),
@@ -47,14 +47,14 @@ namespace MyWebTree.Data.MySql.Migrations
                 {
                     table.PrimaryKey("PK_MyWebTree_ParentSets", x => x.Id);
                 })
-                .Annotation("MySQL:Charset", "utf8mb4");
+                .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
                 name: "MyWebTree_People",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySQL:ValueGenerationStrategy", MySQLValueGenerationStrategy.IdentityColumn),
+                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
                     TreeId = table.Column<int>(type: "int", nullable: false),
                     Gender = table.Column<int>(type: "int", nullable: false),
                     FirstName = table.Column<string>(type: "varchar(200)", maxLength: 200, nullable: false),
@@ -70,14 +70,14 @@ namespace MyWebTree.Data.MySql.Migrations
                 {
                     table.PrimaryKey("PK_MyWebTree_People", x => x.Id);
                 })
-                .Annotation("MySQL:Charset", "utf8mb4");
+                .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
                 name: "MyWebTree_Relationships",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySQL:ValueGenerationStrategy", MySQLValueGenerationStrategy.IdentityColumn),
+                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
                     TreeId = table.Column<int>(type: "int", nullable: false),
                     FromPersonId = table.Column<int>(type: "int", nullable: false),
                     ToPersonId = table.Column<int>(type: "int", nullable: false),
@@ -99,14 +99,14 @@ namespace MyWebTree.Data.MySql.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 })
-                .Annotation("MySQL:Charset", "utf8mb4");
+                .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
                 name: "MyWebTree_Trees",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySQL:ValueGenerationStrategy", MySQLValueGenerationStrategy.IdentityColumn),
+                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
                     Name = table.Column<string>(type: "varchar(120)", maxLength: 120, nullable: false),
                     Description = table.Column<string>(type: "varchar(500)", maxLength: 500, nullable: true),
                     FocusPersonId = table.Column<int>(type: "int", nullable: true),
@@ -123,7 +123,7 @@ namespace MyWebTree.Data.MySql.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.SetNull);
                 })
-                .Annotation("MySQL:Charset", "utf8mb4");
+                .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateIndex(
                 name: "IX_MyWebTree_ParentSetMembers_ParentPersonId",

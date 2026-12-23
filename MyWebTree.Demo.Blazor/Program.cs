@@ -66,7 +66,7 @@ static void AddDatabase(IServiceCollection services, IConfiguration configuratio
 
     if (provider.Equals(MyWebTree.Constants.DatabaseProviders.MySql, StringComparison.OrdinalIgnoreCase))
     {
-        services.AddMyWebTreeMySql(connectionString);
+        services.AddMyWebTreeMySql(connectionString, configuration["Database:ServerVersion"]);
         return;
     }
 
